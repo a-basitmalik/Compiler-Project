@@ -1,0 +1,94 @@
+{
+  "format": "citu-vm-v1",
+  "source": "01_basic_io.citu",
+  "max_stack": 1,
+  "variables": [
+    {
+      "symbol_id": "SY001",
+      "name": "age",
+      "datatype": "int"
+    },
+    {
+      "symbol_id": "SY002",
+      "name": "marks",
+      "datatype": "int"
+    }
+  ],
+  "instructions": [
+    {
+      "pc": 0,
+      "op": "DECL",
+      "line": 3,
+      "symbol": "SY001",
+      "name": "age",
+      "datatype": "int"
+    },
+    {
+      "pc": 1,
+      "op": "DECL",
+      "line": 4,
+      "symbol": "SY002",
+      "name": "marks",
+      "datatype": "int"
+    },
+    {
+      "pc": 2,
+      "op": "INPUT",
+      "line": 6,
+      "symbol": "SY001",
+      "name": "age",
+      "datatype": "int"
+    },
+    {
+      "pc": 3,
+      "op": "INPUT",
+      "line": 7,
+      "symbol": "SY002",
+      "name": "marks",
+      "datatype": "int"
+    },
+    {
+      "pc": 4,
+      "op": "PRINT_STR",
+      "line": 9,
+      "text": "Age:"
+    },
+    {
+      "pc": 5,
+      "op": "LOAD",
+      "line": 10,
+      "symbol": "SY001",
+      "name": "age"
+    },
+    {
+      "pc": 6,
+      "op": "PRINT",
+      "line": 10,
+      "datatype": "int"
+    },
+    {
+      "pc": 7,
+      "op": "PRINT_STR",
+      "line": 11,
+      "text": "Marks:"
+    },
+    {
+      "pc": 8,
+      "op": "LOAD",
+      "line": 12,
+      "symbol": "SY002",
+      "name": "marks"
+    },
+    {
+      "pc": 9,
+      "op": "PRINT",
+      "line": 12,
+      "datatype": "int"
+    },
+    {
+      "pc": 10,
+      "op": "HALT",
+      "line": 1
+    }
+  ]
+}

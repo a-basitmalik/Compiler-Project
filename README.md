@@ -51,3 +51,24 @@ each expression's `datatype` and each variable's `symbol_id`.
 | `examples/04_scopes.citu` | Nested blocks and a hidden (shadowed) variable |
 | `tests/semantic_errors/` | Six programs that must fail the semantic stage |
 | `tests/test_phase3.py` | Semantic analyzer, symbol table and CLI tests |
+
+## Phase 4 (Part 1) - Code Generation
+
+`src/codegen.py` turns the checked, annotated AST into instructions for a small stack machine
+and writes them to `ir.json` (`citu-vm-v1`). Variables are addressed by symbol ID, jumps are
+backpatched from labels, and `&&` / `||` short-circuit. A verifier checks every jump target
+and the stack depth on every path before the file is written.
+
+```
+python3 src/citu.py examples/02_eligibility.citu --show-ir
+python3 src/citu.py examples/05_short_circuit.citu
+python3 src/citu.py examples/01_basic_io.citu --check-only
+```
+
+| File | Purpose |
+|------|---------|
+| `src/codegen.py` | Code generator, backpatching, IR verifier and listing |
+| `examples/05_short_circuit.citu` | `&&` that must skip a division, and `\|\|` in a loop |
+| `tests/test_phase4.py` | Instruction, control-flow, behaviour, verifier and CLI tests |
+
+Running the instructions (the VM and `output.txt`) is Phase 4 Part 2.
