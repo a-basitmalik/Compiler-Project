@@ -1,6 +1,7 @@
 {
   "format": "citu-vm-v1",
   "source": "02_eligibility.citu",
+  "optimized": true,
   "max_stack": 2,
   "variables": [
     {
@@ -80,14 +81,15 @@
     },
     {
       "pc": 9,
-      "op": "PUSH_BOOL",
+      "op": "JUMP_IF_FALSE",
       "line": 9,
-      "value": true
+      "target": 12
     },
     {
       "pc": 10,
-      "op": "EQ",
-      "line": 9
+      "op": "PRINT_STR",
+      "line": 11,
+      "text": "Eligible"
     },
     {
       "pc": 11,
@@ -97,38 +99,25 @@
     },
     {
       "pc": 12,
-      "op": "PUSH_BOOL",
-      "line": 9,
-      "value": false
-    },
-    {
-      "pc": 13,
-      "op": "JUMP_IF_FALSE",
-      "line": 9,
-      "target": 16
-    },
-    {
-      "pc": 14,
-      "op": "PRINT_STR",
-      "line": 11,
-      "text": "Eligible"
-    },
-    {
-      "pc": 15,
-      "op": "JUMP",
-      "line": 9,
-      "target": 17
-    },
-    {
-      "pc": 16,
       "op": "PRINT_STR",
       "line": 15,
       "text": "Not eligible"
     },
     {
-      "pc": 17,
+      "pc": 13,
       "op": "HALT",
       "line": 1
     }
-  ]
+  ],
+  "optimization": {
+    "folded": 0,
+    "simplified": 1,
+    "branches_removed": 0,
+    "jumps_threaded": 0,
+    "jumps_removed": 0,
+    "unreachable_removed": 0,
+    "unused_decl_removed": 0,
+    "instructions_before": 18,
+    "instructions_after": 14
+  }
 }

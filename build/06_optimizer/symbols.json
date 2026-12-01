@@ -1,0 +1,66 @@
+{
+  "format": "citu-symbols-v1",
+  "source": "06_optimizer.citu",
+  "scopes": [
+    {
+      "scope_id": "SC001",
+      "parent": null,
+      "depth": 0
+    },
+    {
+      "scope_id": "SC002",
+      "parent": "SC001",
+      "depth": 1
+    },
+    {
+      "scope_id": "SC003",
+      "parent": "SC001",
+      "depth": 1
+    },
+    {
+      "scope_id": "SC004",
+      "parent": "SC001",
+      "depth": 1
+    },
+    {
+      "scope_id": "SC005",
+      "parent": "SC001",
+      "depth": 1
+    }
+  ],
+  "symbols": [
+    {
+      "symbol_id": "SY001",
+      "name": "price",
+      "datatype": "int",
+      "scope_id": "SC001",
+      "declared_at": {
+        "line": 4,
+        "column": 5
+      },
+      "uses": 6
+    },
+    {
+      "symbol_id": "SY002",
+      "name": "unused",
+      "datatype": "int",
+      "scope_id": "SC001",
+      "declared_at": {
+        "line": 5,
+        "column": 5
+      },
+      "uses": 0
+    },
+    {
+      "symbol_id": "SY003",
+      "name": "member",
+      "datatype": "bool",
+      "scope_id": "SC001",
+      "declared_at": {
+        "line": 6,
+        "column": 5
+      },
+      "uses": 2
+    }
+  ]
+}

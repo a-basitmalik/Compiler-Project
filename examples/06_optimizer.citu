@@ -1,0 +1,33 @@
+// Phase 4 part 2 example: what the optimizer removes or simplifies.
+main()
+{
+    int price;
+    int unused;              // never used: its DECL is removed
+    bool member;
+
+    input(price);
+    input(member);
+
+    print(price * 1 + 0);    // identities: just LOAD price
+    print(60 * 60 * 24);     // constant folding: PUSH_INT 86400
+
+    agar (2 > 3)             // always false: only the magar block is kept
+    {
+        print("never");
+    }
+    magar
+    {
+        print("Constants folded");
+    }
+
+    agar (member == true && price >= 1000)   // becomes jumps, no true/false values
+    {
+        print("Discount");
+    }
+
+    jab tak (price > 0 || false)             // || false is dropped
+    {
+        print(price);
+        price--;
+    }
+}

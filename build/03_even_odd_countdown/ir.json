@@ -1,6 +1,7 @@
 {
   "format": "citu-vm-v1",
   "source": "03_even_odd_countdown.citu",
+  "optimized": true,
   "max_stack": 2,
   "variables": [
     {
@@ -140,5 +141,16 @@
       "op": "HALT",
       "line": 1
     }
-  ]
+  ],
+  "optimization": {
+    "folded": 0,
+    "simplified": 0,
+    "branches_removed": 0,
+    "jumps_threaded": 0,
+    "jumps_removed": 0,
+    "unreachable_removed": 0,
+    "unused_decl_removed": 0,
+    "instructions_before": 21,
+    "instructions_after": 21
+  }
 }

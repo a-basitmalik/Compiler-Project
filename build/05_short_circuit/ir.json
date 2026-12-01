@@ -1,6 +1,7 @@
 {
   "format": "citu-vm-v1",
   "source": "05_short_circuit.citu",
+  "optimized": true,
   "max_stack": 2,
   "variables": [
     {
@@ -48,7 +49,7 @@
       "pc": 5,
       "op": "JUMP_IF_FALSE",
       "line": 7,
-      "target": 12
+      "target": 14
     },
     {
       "pc": 6,
@@ -81,130 +82,105 @@
     },
     {
       "pc": 11,
-      "op": "JUMP",
+      "op": "JUMP_IF_FALSE",
       "line": 7,
-      "target": 13
+      "target": 14
     },
     {
       "pc": 12,
-      "op": "PUSH_BOOL",
-      "line": 7,
-      "value": false
-    },
-    {
-      "pc": 13,
-      "op": "JUMP_IF_FALSE",
-      "line": 7,
-      "target": 16
-    },
-    {
-      "pc": 14,
       "op": "PRINT_STR",
       "line": 9,
       "text": "Big share"
     },
     {
-      "pc": 15,
+      "pc": 13,
       "op": "JUMP",
       "line": 7,
-      "target": 17
+      "target": 15
     },
     {
-      "pc": 16,
+      "pc": 14,
       "op": "PRINT_STR",
       "line": 13,
       "text": "Small share or no one"
     },
     {
-      "pc": 17,
+      "pc": 15,
       "op": "LOAD",
       "line": 16,
       "symbol": "SY001",
       "name": "n"
     },
     {
-      "pc": 18,
+      "pc": 16,
       "op": "PUSH_INT",
       "line": 16,
       "value": 0
     },
     {
-      "pc": 19,
+      "pc": 17,
       "op": "GT",
       "line": 16
     },
     {
-      "pc": 20,
+      "pc": 18,
       "op": "JUMP_IF_FALSE",
       "line": 16,
-      "target": 23
+      "target": 25
+    },
+    {
+      "pc": 19,
+      "op": "LOAD",
+      "line": 18,
+      "symbol": "SY001",
+      "name": "n"
+    },
+    {
+      "pc": 20,
+      "op": "LOAD",
+      "line": 18,
+      "symbol": "SY001",
+      "name": "n"
     },
     {
       "pc": 21,
-      "op": "PUSH_BOOL",
-      "line": 16,
-      "value": true
-    },
-    {
-      "pc": 22,
-      "op": "JUMP",
-      "line": 16,
-      "target": 24
-    },
-    {
-      "pc": 23,
-      "op": "PUSH_BOOL",
-      "line": 16,
-      "value": false
-    },
-    {
-      "pc": 24,
-      "op": "JUMP_IF_FALSE",
-      "line": 16,
-      "target": 31
-    },
-    {
-      "pc": 25,
-      "op": "LOAD",
-      "line": 18,
-      "symbol": "SY001",
-      "name": "n"
-    },
-    {
-      "pc": 26,
-      "op": "LOAD",
-      "line": 18,
-      "symbol": "SY001",
-      "name": "n"
-    },
-    {
-      "pc": 27,
       "op": "MUL",
       "line": 18
     },
     {
-      "pc": 28,
+      "pc": 22,
       "op": "PRINT",
       "line": 18,
       "datatype": "int"
     },
     {
-      "pc": 29,
+      "pc": 23,
       "op": "DEC",
       "line": 19,
       "symbol": "SY001",
       "name": "n"
     },
     {
-      "pc": 30,
+      "pc": 24,
       "op": "JUMP",
       "line": 16,
-      "target": 17
+      "target": 15
     },
     {
-      "pc": 31,
+      "pc": 25,
       "op": "HALT",
       "line": 2
     }
-  ]
+  ],
+  "optimization": {
+    "folded": 0,
+    "simplified": 1,
+    "branches_removed": 0,
+    "jumps_threaded": 0,
+    "jumps_removed": 0,
+    "unreachable_removed": 0,
+    "unused_decl_removed": 0,
+    "instructions_before": 32,
+    "instructions_after": 26
+  }
 }

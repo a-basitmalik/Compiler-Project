@@ -71,4 +71,31 @@ python3 src/citu.py examples/01_basic_io.citu --check-only
 | `examples/05_short_circuit.citu` | `&&` that must skip a division, and `\|\|` in a loop |
 | `tests/test_phase4.py` | Instruction, control-flow, behaviour, verifier and CLI tests |
 
-Running the instructions (the VM and `output.txt`) is Phase 4 Part 2.
+## Phase 4 (Part 2) - Slightly Optimized Code Generation
+
+`src/optimizer.py` adds three small, safe passes, and `ir.json` now holds the optimized code
+(`"optimized": true`, with an `optimization` report of what changed). `--no-opt` still writes the
+plain Part 1 code.
+
+1. **AST pass:** constant folding (`60 * 60 * 24` -> `86400`), identities (`x + 0`, `x * 1`,
+   `b == true`, `!!b`, `b || false`, ...) and constant conditions (`agar (2 > 3)` keeps only the
+   `magar` block, `jab tak (false)` disappears). A division whose divisor folds to 0 is kept, so it
+   still fails when the program runs.
+2. **Conditions as jumps:** `agar` / `jab tak` conditions with `&&` / `||` are compiled straight into
+   jumps, with no `PUSH_BOOL` values; short-circuit order is unchanged.
+3. **Peephole pass:** jump threading, removing jumps to the next instruction, unreachable code and
+   declarations of variables that are never used.
+
+```
+python3 src/citu.py examples/06_optimizer.citu --show-ir
+python3 src/citu.py examples/06_optimizer.citu --show-ir --no-opt
+```
+
+| File | Purpose |
+|------|---------|
+| `src/optimizer.py` | AST optimizer, condition jumps and peephole pass |
+| `src/citu.py` | Writes the optimized `ir.json`; new `--no-opt` option |
+| `examples/06_optimizer.citu` | Every optimization in one program (48 -> 25 instructions) |
+| `tests/test_phase4_part2.py` | Folding, simplification, branch, jump, peephole, same-output and CLI tests |
+
+Running the instructions (the VM and `output.txt`) is the next phase.

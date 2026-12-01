@@ -1,6 +1,7 @@
 {
   "format": "citu-vm-v1",
   "source": "04_scopes.citu",
+  "optimized": true,
   "max_stack": 2,
   "variables": [
     {
@@ -63,7 +64,7 @@
       "pc": 5,
       "op": "JUMP_IF_FALSE",
       "line": 10,
-      "target": 10
+      "target": 16
     },
     {
       "pc": 6,
@@ -85,24 +86,12 @@
     },
     {
       "pc": 9,
-      "op": "JUMP",
+      "op": "JUMP_IF_FALSE",
       "line": 10,
-      "target": 11
+      "target": 16
     },
     {
       "pc": 10,
-      "op": "PUSH_BOOL",
-      "line": 10,
-      "value": false
-    },
-    {
-      "pc": 11,
-      "op": "JUMP_IF_FALSE",
-      "line": 10,
-      "target": 18
-    },
-    {
-      "pc": 12,
       "op": "DECL",
       "line": 12,
       "symbol": "SY003",
@@ -110,7 +99,7 @@
       "datatype": "bool"
     },
     {
-      "pc": 13,
+      "pc": 11,
       "op": "INPUT",
       "line": 13,
       "symbol": "SY003",
@@ -118,94 +107,105 @@
       "datatype": "bool"
     },
     {
-      "pc": 14,
+      "pc": 12,
       "op": "LOAD",
       "line": 14,
       "symbol": "SY003",
       "name": "count"
     },
     {
-      "pc": 15,
+      "pc": 13,
       "op": "NOT",
       "line": 14
     },
     {
-      "pc": 16,
+      "pc": 14,
       "op": "JUMP_IF_FALSE",
       "line": 14,
-      "target": 18
+      "target": 16
     },
     {
-      "pc": 17,
+      "pc": 15,
       "op": "PRINT_STR",
       "line": 16,
       "text": "Inner count is false"
     },
     {
-      "pc": 18,
+      "pc": 16,
       "op": "LOAD",
       "line": 20,
       "symbol": "SY001",
       "name": "count"
     },
     {
-      "pc": 19,
+      "pc": 17,
       "op": "PUSH_INT",
       "line": 20,
       "value": 1
     },
     {
-      "pc": 20,
+      "pc": 18,
       "op": "GE",
       "line": 20
     },
     {
-      "pc": 21,
+      "pc": 19,
       "op": "JUMP_IF_FALSE",
       "line": 20,
-      "target": 28
+      "target": 26
     },
     {
-      "pc": 22,
+      "pc": 20,
       "op": "LOAD",
       "line": 22,
       "symbol": "SY001",
       "name": "count"
     },
     {
-      "pc": 23,
+      "pc": 21,
       "op": "PUSH_INT",
       "line": 22,
       "value": 10
     },
     {
-      "pc": 24,
+      "pc": 22,
       "op": "MUL",
       "line": 22
     },
     {
-      "pc": 25,
+      "pc": 23,
       "op": "PRINT",
       "line": 22,
       "datatype": "int"
     },
     {
-      "pc": 26,
+      "pc": 24,
       "op": "DEC",
       "line": 23,
       "symbol": "SY001",
       "name": "count"
     },
     {
-      "pc": 27,
+      "pc": 25,
       "op": "JUMP",
       "line": 20,
-      "target": 18
+      "target": 16
     },
     {
-      "pc": 28,
+      "pc": 26,
       "op": "HALT",
       "line": 2
     }
-  ]
+  ],
+  "optimization": {
+    "folded": 0,
+    "simplified": 0,
+    "branches_removed": 0,
+    "jumps_threaded": 0,
+    "jumps_removed": 0,
+    "unreachable_removed": 0,
+    "unused_decl_removed": 0,
+    "instructions_before": 29,
+    "instructions_after": 27
+  }
 }
