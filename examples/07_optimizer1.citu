@@ -1,0 +1,40 @@
+// Phase 5 example (Optimizer 1, machine-independent): what the compiler can
+// prove about the values of variables.
+main()
+{
+    int level;               // starts at 0
+    int bonus;
+    bool verbose;            // starts false
+    int marks;
+
+    input(marks);
+
+    level++;
+    level++;                 // level is 2 on every path from here on
+    bonus++;                 // bonus is never read again: a dead update
+
+    print(level * 50);       // constant propagation + folding: prints 100
+
+    agar (level == 2)        // always true once level is known
+    {
+        print("Level two");
+    }
+    magar
+    {
+        print("Other level");
+    }
+
+    agar (verbose)           // verbose is always false: the block is removed
+    {
+        print("debug");
+    }
+
+    print(marks + level * 0);   // level * 0 -> 0, then marks + 0 -> marks
+
+    int round;
+    jab tak (round < 3)      // round changes inside the loop: it stays a variable
+    {
+        print(round);
+        round++;
+    }
+}

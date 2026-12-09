@@ -27,6 +27,15 @@ the label's position is known (backpatching).
 && and || are compiled with jumps (short-circuit), so the right side is
 skipped when the left side already decides the result. This matters for
 code like  agar (n != 0 && 10 / n > 2).
+
+citu-vm-v2 (Phase 5, Optimizer 2) adds superinstructions for the same machine:
+    1 -> 1         ADD_I ... NE_I value       the right operand is built in
+    2 -> 0         JUMP_UNLESS cmp, target    compare and jump when false
+    1 -> 0         JUMP_UNLESS_I cmp, value, target
+    1 -> 0         JUMP_IF_TRUE target
+    0 -> 0         PRINT_VAR symbol, datatype
+    0 -> 0         ADD_TO symbol, amount      a run of ++ / --
+    1 -> 2         DUP                        copy the top of the stack
 """
 
 from lexer import CituError
@@ -49,7 +58,12 @@ STACK_EFFECT = {
     "LOAD": (0, 1), "NEG": (1, 1), "NOT": (1, 1), "PRINT": (1, 0), "PRINT_STR": (0, 0),
     "INC": (0, 0), "DEC": (0, 0), "JUMP": (0, 0), "JUMP_IF_FALSE": (1, 0), "HALT": (0, 0),
     **{op: (2, 1) for op in BINARY_OPS.values()},
+    # citu-vm-v2: superinstructions added by Optimizer 2 (Phase 5)
+    **{op + "_I": (1, 1) for op in BINARY_OPS.values()},   # ADD_I c ... NE_I c: right operand built in
+    "JUMP_UNLESS": (2, 0), "JUMP_UNLESS_I": (1, 0), "JUMP_IF_TRUE": (1, 0),
+    "PRINT_VAR": (0, 0), "ADD_TO": (0, 0), "DUP": (1, 2),
 }
+UNCONDITIONAL = ("JUMP",)
 
 
 class Label:
@@ -245,12 +259,12 @@ def verify(code):
                 raise CodegenError(f"{after} value(s) left on the stack at HALT", ins["line"], 0)
             continue
         nexts = []
-        if ins["op"] in ("JUMP", "JUMP_IF_FALSE"):
+        if "target" in ins:                         # JUMP, JUMP_IF_FALSE and the v2 conditional jumps
             t = ins["target"]
             if not isinstance(t, int) or not 0 <= t < len(code):
                 raise CodegenError(f"Jump at pc {pc} goes to {t}, outside the program", ins["line"], 0)
             nexts.append(t)
-        if ins["op"] != "JUMP":
+        if ins["op"] not in UNCONDITIONAL:
             nexts.append(pc + 1)
         for n in nexts:
             if n in depth_at:
@@ -277,7 +291,7 @@ def listing(code):
     rows = []
     for ins in code:
         args = []
-        for key in ("symbol", "name", "datatype", "value", "text", "target"):
+        for key in ("symbol", "name", "datatype", "cmp", "value", "amount", "text", "target"):
             if key in ins:
                 v = ins[key]
                 if key == "text":

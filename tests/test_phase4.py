@@ -246,7 +246,7 @@ class CliTests(unittest.TestCase):
     def test_cli_writes_ir_json(self):
         out = tempfile.mkdtemp()
         proc = subprocess.run([sys.executable, CLI, os.path.join(EXAMPLES, "03_even_odd_countdown.citu"),
-                               "--out", out], capture_output=True, text=True)
+                               "--out", out, "-O1"], capture_output=True, text=True)   # Phase 4 output (v1)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         with open(os.path.join(out, "03_even_odd_countdown", "ir.json"), encoding="utf-8") as f:
             ir = json.load(f)

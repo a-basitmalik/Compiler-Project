@@ -98,4 +98,55 @@ python3 src/citu.py examples/06_optimizer.citu --show-ir --no-opt
 | `examples/06_optimizer.citu` | Every optimization in one program (48 -> 25 instructions) |
 | `tests/test_phase4_part2.py` | Folding, simplification, branch, jump, peephole, same-output and CLI tests |
 
-Running the instructions (the VM and `output.txt`) is the next phase.
+## Phase 5 - Optimizer 1 and Optimizer 2
+
+Phase 5 adds two optimizers after the Phase 4 code generator. Each level can be chosen with `-O`:
+
+| Level | What runs | Instruction set |
+|-------|-----------|-----------------|
+| `-O0` (`--no-opt`) | Phase 4 part 1 code | `citu-vm-v1` |
+| `-O1` | + Phase 4 part 2 (AST folding, condition jumps, peephole) | `citu-vm-v1` |
+| `-O2` | + **Optimizer 1** (machine-independent) | `citu-vm-v1` |
+| `-O3` (default) | + **Optimizer 2** (machine-dependent) | `citu-vm-v2` |
+
+**Optimizer 1 - machine-independent** (`src/optimizer1.py`). It splits the code into basic blocks, builds a
+control-flow graph and runs two data-flow analyses. Citu has no assignment, so a variable only changes
+through its declaration (0 / false), `input`, `++` and `--`:
+
+1. **Constant propagation** (forward): where a variable holds one known value on every path, its `LOAD` becomes
+   that constant (`int i; i++; i++; print(i * 10);` prints `20` with no variable at all).
+2. **Folding and branch folding** on the instructions: `PUSH a, PUSH b, ADD`, the identities `x + 0`, `0 + x`,
+   `x * 1`, `1 * x`, `x / 1`, `!!x`, and conditions that became constant (`agar (debug)` with `debug` always false).
+3. **Dead-update elimination** (liveness, backward): a `++` / `--` whose value is never read again is removed.
+   `input` is never removed, and a division by a variable that is known to be 0 still fails at run time.
+
+**Optimizer 2 - machine-dependent** (`src/optimizer2.py`), for the Citu stack machine, where every instruction
+costs a dispatch and values travel through the operand stack:
+
+1. **Operand ordering**: for `+ * == !=` and the comparisons (mirrored: `a < b` -> `b > a`) the side that needs
+   more stack is evaluated first (Ershov numbers), so `a + b * c` needs a stack of 2 instead of 3. `&&` / `||`
+   are never reordered.
+2. **Superinstructions** (`citu-vm-v2`): `ADD_I c` ... `NE_I c` (immediate operand), `JUMP_UNLESS` /
+   `JUMP_UNLESS_I` (compare and branch), `JUMP_IF_TRUE` (`NOT` + branch), `PRINT_VAR`, constant prints become
+   `PRINT_STR`, and a run of `++` / `--` becomes one `ADD_TO`.
+3. **Load reuse**: `LOAD x, LOAD x` -> `LOAD x, DUP`.
+
+```
+python3 src/citu.py examples/07_optimizer1.citu --show-ir -O2
+python3 src/citu.py examples/08_optimizer2.citu --show-ir
+python3 -m unittest tests.test_phase5 -v
+```
+
+| File | Purpose |
+|------|---------|
+| `src/optimizer1.py` | Basic blocks, CFG, constant propagation, folding, liveness and dead-update elimination |
+| `src/optimizer2.py` | Operand ordering, superinstructions and load reuse |
+| `src/pipeline.py` | The `-O0` ... `-O3` levels and the stage-by-stage report in `ir.json` |
+| `src/codegen.py` | Verifier and listing now also know the `citu-vm-v2` instructions |
+| `examples/07_optimizer1.citu` | Optimizer 1: 38 -> 17 instructions at `-O2` (12 at `-O3`) |
+| `examples/08_optimizer2.citu` | Optimizer 2: 44 -> 33 instructions, stack 3 -> 2 |
+| `tests/vm_reference.py` | Test-only reference run of v1 and v2 code that counts executed instructions |
+| `tests/test_phase5.py` | CFG, propagation, dead updates, superinstructions, operand order, same-output and CLI tests |
+
+The two older CLI tests now pass `-O1`, the level they were written for. Running the instructions on the real
+VM (and `output.txt`) is the next phase.

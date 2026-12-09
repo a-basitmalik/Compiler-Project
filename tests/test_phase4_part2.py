@@ -259,8 +259,8 @@ class CliTests(unittest.TestCase):
 
     def test_ir_json_is_optimized_with_report(self):
         out = tempfile.mkdtemp()
-        proc = subprocess.run([sys.executable, CLI, os.path.join(EXAMPLES, "05_short_circuit.citu"), "--out", out],
-                              capture_output=True, text=True)
+        proc = subprocess.run([sys.executable, CLI, os.path.join(EXAMPLES, "05_short_circuit.citu"), "--out", out,
+                               "-O1"], capture_output=True, text=True)   # the part 2 level (Phase 5 adds -O2 / -O3)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("optimized: 32 -> 26 instructions", proc.stdout)
         with open(os.path.join(out, "05_short_circuit", "ir.json"), encoding="utf-8") as f:

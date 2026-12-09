@@ -1,8 +1,9 @@
 {
-  "format": "citu-vm-v1",
+  "format": "citu-vm-v2",
   "source": "04_scopes.citu",
   "optimized": true,
-  "max_stack": 2,
+  "opt_level": 3,
+  "max_stack": 1,
   "variables": [
     {
       "symbol_id": "SY001",
@@ -64,7 +65,7 @@
       "pc": 5,
       "op": "JUMP_IF_FALSE",
       "line": 10,
-      "target": 16
+      "target": 13
     },
     {
       "pc": 6,
@@ -74,24 +75,15 @@
       "name": "count"
     },
     {
-      "pc": 7,
-      "op": "PUSH_INT",
+      "op": "JUMP_UNLESS_I",
       "line": 10,
-      "value": 0
+      "cmp": "GT",
+      "value": 0,
+      "target": 13,
+      "pc": 7
     },
     {
       "pc": 8,
-      "op": "GT",
-      "line": 10
-    },
-    {
-      "pc": 9,
-      "op": "JUMP_IF_FALSE",
-      "line": 10,
-      "target": 16
-    },
-    {
-      "pc": 10,
       "op": "DECL",
       "line": 12,
       "symbol": "SY003",
@@ -99,7 +91,7 @@
       "datatype": "bool"
     },
     {
-      "pc": 11,
+      "pc": 9,
       "op": "INPUT",
       "line": 13,
       "symbol": "SY003",
@@ -107,105 +99,120 @@
       "datatype": "bool"
     },
     {
-      "pc": 12,
+      "pc": 10,
       "op": "LOAD",
       "line": 14,
       "symbol": "SY003",
       "name": "count"
     },
     {
-      "pc": 13,
-      "op": "NOT",
-      "line": 14
-    },
-    {
-      "pc": 14,
-      "op": "JUMP_IF_FALSE",
+      "op": "JUMP_IF_TRUE",
       "line": 14,
-      "target": 16
+      "target": 13,
+      "pc": 11
     },
     {
-      "pc": 15,
+      "pc": 12,
       "op": "PRINT_STR",
       "line": 16,
       "text": "Inner count is false"
     },
     {
-      "pc": 16,
+      "pc": 13,
       "op": "LOAD",
       "line": 20,
       "symbol": "SY001",
       "name": "count"
+    },
+    {
+      "op": "JUMP_UNLESS_I",
+      "line": 20,
+      "cmp": "GE",
+      "value": 1,
+      "target": 20,
+      "pc": 14
+    },
+    {
+      "pc": 15,
+      "op": "LOAD",
+      "line": 22,
+      "symbol": "SY001",
+      "name": "count"
+    },
+    {
+      "op": "MUL_I",
+      "line": 22,
+      "value": 10,
+      "pc": 16
     },
     {
       "pc": 17,
-      "op": "PUSH_INT",
-      "line": 20,
-      "value": 1
-    },
-    {
-      "pc": 18,
-      "op": "GE",
-      "line": 20
-    },
-    {
-      "pc": 19,
-      "op": "JUMP_IF_FALSE",
-      "line": 20,
-      "target": 26
-    },
-    {
-      "pc": 20,
-      "op": "LOAD",
-      "line": 22,
-      "symbol": "SY001",
-      "name": "count"
-    },
-    {
-      "pc": 21,
-      "op": "PUSH_INT",
-      "line": 22,
-      "value": 10
-    },
-    {
-      "pc": 22,
-      "op": "MUL",
-      "line": 22
-    },
-    {
-      "pc": 23,
       "op": "PRINT",
       "line": 22,
       "datatype": "int"
     },
     {
-      "pc": 24,
+      "pc": 18,
       "op": "DEC",
       "line": 23,
       "symbol": "SY001",
       "name": "count"
     },
     {
-      "pc": 25,
+      "pc": 19,
       "op": "JUMP",
       "line": 20,
-      "target": 16
+      "target": 13
     },
     {
-      "pc": 26,
+      "pc": 20,
       "op": "HALT",
       "line": 2
     }
   ],
   "optimization": {
-    "folded": 0,
-    "simplified": 0,
-    "branches_removed": 0,
-    "jumps_threaded": 0,
-    "jumps_removed": 0,
-    "unreachable_removed": 0,
-    "unused_decl_removed": 0,
+    "level": 3,
+    "phase4": {
+      "folded": 0,
+      "simplified": 0,
+      "branches_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "sizes": {
+      "plain": 29,
+      "phase4": 27,
+      "optimizer1": 27,
+      "optimizer2": 21
+    },
+    "max_stack": {
+      "plain": 2,
+      "final": 1
+    },
+    "optimizer1": {
+      "constants_propagated": 0,
+      "ir_folded": 0,
+      "ir_simplified": 0,
+      "branches_folded": 0,
+      "dead_updates_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "optimizer2": {
+      "operands_reordered": 0,
+      "immediate_operands": 3,
+      "compare_and_branch": 2,
+      "not_branch": 1,
+      "print_var": 0,
+      "print_constant": 0,
+      "updates_merged": 0,
+      "loads_to_dup": 0
+    },
     "instructions_before": 29,
-    "instructions_after": 27
+    "instructions_after": 21
   }
 }

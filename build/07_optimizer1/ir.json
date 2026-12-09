@@ -1,0 +1,166 @@
+{
+  "format": "citu-vm-v2",
+  "source": "07_optimizer1.citu",
+  "optimized": true,
+  "opt_level": 3,
+  "max_stack": 1,
+  "variables": [
+    {
+      "symbol_id": "SY001",
+      "name": "level",
+      "datatype": "int"
+    },
+    {
+      "symbol_id": "SY002",
+      "name": "bonus",
+      "datatype": "int"
+    },
+    {
+      "symbol_id": "SY003",
+      "name": "verbose",
+      "datatype": "bool"
+    },
+    {
+      "symbol_id": "SY004",
+      "name": "marks",
+      "datatype": "int"
+    },
+    {
+      "symbol_id": "SY005",
+      "name": "round",
+      "datatype": "int"
+    }
+  ],
+  "instructions": [
+    {
+      "pc": 0,
+      "op": "DECL",
+      "line": 8,
+      "symbol": "SY004",
+      "name": "marks",
+      "datatype": "int"
+    },
+    {
+      "pc": 1,
+      "op": "INPUT",
+      "line": 10,
+      "symbol": "SY004",
+      "name": "marks",
+      "datatype": "int"
+    },
+    {
+      "op": "PRINT_STR",
+      "line": 16,
+      "text": "100",
+      "pc": 2
+    },
+    {
+      "pc": 3,
+      "op": "PRINT_STR",
+      "line": 20,
+      "text": "Level two"
+    },
+    {
+      "op": "PRINT_VAR",
+      "line": 32,
+      "symbol": "SY004",
+      "name": "marks",
+      "datatype": "int",
+      "pc": 4
+    },
+    {
+      "pc": 5,
+      "op": "DECL",
+      "line": 34,
+      "symbol": "SY005",
+      "name": "round",
+      "datatype": "int"
+    },
+    {
+      "pc": 6,
+      "op": "LOAD",
+      "line": 35,
+      "symbol": "SY005",
+      "name": "round"
+    },
+    {
+      "op": "JUMP_UNLESS_I",
+      "line": 35,
+      "cmp": "LT",
+      "value": 3,
+      "target": 11,
+      "pc": 7
+    },
+    {
+      "op": "PRINT_VAR",
+      "line": 37,
+      "symbol": "SY005",
+      "name": "round",
+      "datatype": "int",
+      "pc": 8
+    },
+    {
+      "pc": 9,
+      "op": "INC",
+      "line": 38,
+      "symbol": "SY005",
+      "name": "round"
+    },
+    {
+      "pc": 10,
+      "op": "JUMP",
+      "line": 35,
+      "target": 6
+    },
+    {
+      "pc": 11,
+      "op": "HALT",
+      "line": 3
+    }
+  ],
+  "optimization": {
+    "level": 3,
+    "phase4": {
+      "folded": 0,
+      "simplified": 0,
+      "branches_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "sizes": {
+      "plain": 38,
+      "phase4": 38,
+      "optimizer1": 17,
+      "optimizer2": 12
+    },
+    "max_stack": {
+      "plain": 3,
+      "final": 1
+    },
+    "optimizer1": {
+      "constants_propagated": 4,
+      "ir_folded": 3,
+      "ir_simplified": 1,
+      "branches_folded": 2,
+      "dead_updates_removed": 3,
+      "jumps_threaded": 1,
+      "jumps_removed": 1,
+      "unreachable_removed": 3,
+      "unused_decl_removed": 3
+    },
+    "optimizer2": {
+      "operands_reordered": 1,
+      "immediate_operands": 1,
+      "compare_and_branch": 1,
+      "not_branch": 0,
+      "print_var": 2,
+      "print_constant": 1,
+      "updates_merged": 0,
+      "loads_to_dup": 0
+    },
+    "instructions_before": 38,
+    "instructions_after": 12
+  }
+}

@@ -6,9 +6,12 @@
     python3 src/citu.py examples/01_basic_io.citu --check-only
     python3 src/citu.py examples/01_basic_io.citu --show-ir
     python3 src/citu.py examples/01_basic_io.citu --show-ir --no-opt
+    python3 src/citu.py examples/08_optimizer2.citu --show-ir -O2
 
-ir.json holds the optimized code (part 2); --no-opt writes the plain part 1
-code instead. Writes its output to build/<program>/. On an error it writes
+Optimization levels (Phase 5): -O0 is the plain part 1 code (same as
+--no-opt), -O1 adds the Phase 4 part 2 optimizer, -O2 adds Optimizer 1
+(machine-independent) and -O3, the default, adds Optimizer 2 (machine-
+dependent). -O3 code uses the citu-vm-v2 instruction set. Writes its output to build/<program>/. On an error it writes
 diagnostics.json instead and exits with status 1.
 """
 
@@ -22,8 +25,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lexer import CituError, tokenize  # noqa: E402
 from parser import parse  # noqa: E402
 from semantic import analyze  # noqa: E402
-from codegen import generate, listing  # noqa: E402
-from optimizer import generate_optimized  # noqa: E402
+from codegen import listing  # noqa: E402
+from pipeline import compile_ir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUTS = ("tokens.json", "ast.json", "symbols.json", "ir.json")
@@ -35,7 +38,7 @@ def write_json(path, data):
         f.write("\n")
 
 
-def compile_file(path, out_root=None, tokens_only=False, parse_only=False, check_only=False, optimize=True):
+def compile_file(path, out_root=None, tokens_only=False, parse_only=False, check_only=False, optimize=True, level=3):
     """Compile one file. Returns (ok, output_folder, error, instructions, report)."""
     name = os.path.splitext(os.path.basename(path))[0]
     out_dir = os.path.join(out_root or os.path.join(ROOT, "build"), name)
@@ -66,16 +69,13 @@ def compile_file(path, out_root=None, tokens_only=False, parse_only=False, check
                     "symbols": [s.to_dict() for s in analyzer.symbols],
                 })
                 if not check_only:
-                    plain, plain_stack = generate(ast, analyzer.symbols)
-                    if optimize:
-                        code, max_stack, report = generate_optimized(ast, analyzer.symbols)
-                        report = dict(report, instructions_before=len(plain), instructions_after=len(code))
-                    else:
-                        code, max_stack = plain, plain_stack
+                    level = level if optimize else 0
+                    code, max_stack, report = compile_ir(ast, analyzer.symbols, level)
                     ir = {
-                        "format": "citu-vm-v1",
+                        "format": "citu-vm-v2" if level == 3 else "citu-vm-v1",
                         "source": os.path.basename(path),
-                        "optimized": optimize,
+                        "optimized": level > 0,
+                        "opt_level": level,
                         "max_stack": max_stack,
                         "variables": [{"symbol_id": s.symbol_id, "name": s.name, "datatype": s.datatype}
                                       for s in analyzer.symbols],
@@ -104,18 +104,20 @@ def compile_file(path, out_root=None, tokens_only=False, parse_only=False, check
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Citu compiler (lexer, parser, semantic analyzer and code generator)")
+    ap = argparse.ArgumentParser(description="Citu compiler (lexer, parser, semantic analyzer, code generator and optimizers)")
     ap.add_argument("file", help="a .citu source file")
     ap.add_argument("--tokens-only", action="store_true", help="run only the lexer")
     ap.add_argument("--parse-only", action="store_true", help="run the lexer and parser, skip semantic checks")
     ap.add_argument("--check-only", action="store_true", help="stop after the semantic analyzer (no ir.json)")
     ap.add_argument("--show-ir", action="store_true", help="also print the generated instructions")
-    ap.add_argument("--no-opt", action="store_true", help="plain part 1 code, without the optimizer")
+    ap.add_argument("--no-opt", action="store_true", help="plain part 1 code, without the optimizer (same as -O0)")
+    ap.add_argument("-O", dest="level", type=int, choices=(0, 1, 2, 3), default=3,
+                    help="optimization level: 0 none, 1 Phase 4 part 2, 2 + Optimizer 1, 3 + Optimizer 2 (default)")
     ap.add_argument("--out", help="output root folder (default: build/)")
     args = ap.parse_args(argv)
 
     ok, out_dir, err, code, report = compile_file(args.file, args.out, args.tokens_only, args.parse_only,
-                                                  args.check_only, not args.no_opt)
+                                                  args.check_only, not args.no_opt, args.level)
     rel = os.path.relpath(out_dir)
     if not ok:
         print(f"{args.file}:{err.line}:{err.column}: {err.stage} error: {err.message}", file=sys.stderr)
@@ -129,8 +131,15 @@ def main(argv=None):
         print(f"wrote {rel}/tokens.json, {rel}/ast.json and {rel}/symbols.json")
     else:
         print(f"wrote {rel}/tokens.json, {rel}/ast.json, {rel}/symbols.json and {rel}/ir.json")
-    if report:
+    if report and report["level"] == 1:
         print(f"optimized: {report['instructions_before']} -> {report['instructions_after']} instructions")
+    elif report:
+        sizes = report["sizes"]
+        stages = [f"{sizes['phase4']} (Phase 4)", f"{sizes['optimizer1']} (Optimizer 1)"]
+        if "optimizer2" in sizes:
+            stages.append(f"{sizes['optimizer2']} (Optimizer 2)")
+        print(f"optimized: {sizes['plain']} -> " + " -> ".join(stages) + " instructions; "
+              f"max stack {report['max_stack']['plain']} -> {report['max_stack']['final']}")
     if args.show_ir and code:
         print(listing(code))
     return 0

@@ -1,8 +1,9 @@
 {
-  "format": "citu-vm-v1",
+  "format": "citu-vm-v2",
   "source": "02_eligibility.citu",
   "optimized": true,
-  "max_stack": 2,
+  "opt_level": 3,
+  "max_stack": 1,
   "variables": [
     {
       "symbol_id": "SY001",
@@ -56,68 +57,93 @@
       "name": "age"
     },
     {
-      "pc": 5,
-      "op": "PUSH_INT",
+      "op": "JUMP_UNLESS_I",
       "line": 9,
-      "value": 18
+      "cmp": "GE",
+      "value": 18,
+      "target": 10,
+      "pc": 5
     },
     {
       "pc": 6,
-      "op": "GE",
-      "line": 9
-    },
-    {
-      "pc": 7,
-      "op": "JUMP_IF_FALSE",
-      "line": 9,
-      "target": 12
-    },
-    {
-      "pc": 8,
       "op": "LOAD",
       "line": 9,
       "symbol": "SY002",
       "name": "permission"
     },
     {
-      "pc": 9,
+      "pc": 7,
       "op": "JUMP_IF_FALSE",
       "line": 9,
-      "target": 12
+      "target": 10
     },
     {
-      "pc": 10,
+      "pc": 8,
       "op": "PRINT_STR",
       "line": 11,
       "text": "Eligible"
     },
     {
-      "pc": 11,
+      "pc": 9,
       "op": "JUMP",
       "line": 9,
-      "target": 13
+      "target": 11
     },
     {
-      "pc": 12,
+      "pc": 10,
       "op": "PRINT_STR",
       "line": 15,
       "text": "Not eligible"
     },
     {
-      "pc": 13,
+      "pc": 11,
       "op": "HALT",
       "line": 1
     }
   ],
   "optimization": {
-    "folded": 0,
-    "simplified": 1,
-    "branches_removed": 0,
-    "jumps_threaded": 0,
-    "jumps_removed": 0,
-    "unreachable_removed": 0,
-    "unused_decl_removed": 0,
+    "level": 3,
+    "phase4": {
+      "folded": 0,
+      "simplified": 1,
+      "branches_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "sizes": {
+      "plain": 18,
+      "phase4": 14,
+      "optimizer1": 14,
+      "optimizer2": 12
+    },
+    "max_stack": {
+      "plain": 2,
+      "final": 1
+    },
+    "optimizer1": {
+      "constants_propagated": 0,
+      "ir_folded": 0,
+      "ir_simplified": 0,
+      "branches_folded": 0,
+      "dead_updates_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "optimizer2": {
+      "operands_reordered": 0,
+      "immediate_operands": 1,
+      "compare_and_branch": 1,
+      "not_branch": 0,
+      "print_var": 0,
+      "print_constant": 0,
+      "updates_merged": 0,
+      "loads_to_dup": 0
+    },
     "instructions_before": 18,
-    "instructions_after": 14
+    "instructions_after": 12
   }
 }

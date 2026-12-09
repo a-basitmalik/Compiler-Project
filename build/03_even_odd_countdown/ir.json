@@ -1,8 +1,9 @@
 {
-  "format": "citu-vm-v1",
+  "format": "citu-vm-v2",
   "source": "03_even_odd_countdown.citu",
   "optimized": true,
-  "max_stack": 2,
+  "opt_level": 3,
+  "max_stack": 1,
   "variables": [
     {
       "symbol_id": "SY001",
@@ -35,122 +36,128 @@
       "name": "number"
     },
     {
-      "pc": 3,
-      "op": "PUSH_INT",
+      "op": "JUMP_UNLESS_I",
       "line": 6,
-      "value": 0
+      "cmp": "GT",
+      "value": 0,
+      "target": 13,
+      "pc": 3
     },
     {
       "pc": 4,
-      "op": "GT",
-      "line": 6
-    },
-    {
-      "pc": 5,
-      "op": "JUMP_IF_FALSE",
-      "line": 6,
-      "target": 19
-    },
-    {
-      "pc": 6,
       "op": "LOAD",
       "line": 8,
       "symbol": "SY001",
       "name": "number"
     },
     {
+      "op": "MOD_I",
+      "line": 8,
+      "value": 2,
+      "pc": 5
+    },
+    {
+      "op": "JUMP_UNLESS_I",
+      "line": 8,
+      "cmp": "EQ",
+      "value": 0,
+      "target": 9,
+      "pc": 6
+    },
+    {
       "pc": 7,
-      "op": "PUSH_INT",
-      "line": 8,
-      "value": 2
-    },
-    {
-      "pc": 8,
-      "op": "MOD",
-      "line": 8
-    },
-    {
-      "pc": 9,
-      "op": "PUSH_INT",
-      "line": 8,
-      "value": 0
-    },
-    {
-      "pc": 10,
-      "op": "EQ",
-      "line": 8
-    },
-    {
-      "pc": 11,
-      "op": "JUMP_IF_FALSE",
-      "line": 8,
-      "target": 14
-    },
-    {
-      "pc": 12,
       "op": "PRINT_STR",
       "line": 10,
       "text": "Even"
     },
     {
-      "pc": 13,
+      "pc": 8,
       "op": "JUMP",
       "line": 8,
-      "target": 15
+      "target": 10
     },
     {
-      "pc": 14,
+      "pc": 9,
       "op": "PRINT_STR",
       "line": 14,
       "text": "Odd"
     },
     {
-      "pc": 15,
-      "op": "LOAD",
+      "op": "PRINT_VAR",
       "line": 16,
       "symbol": "SY001",
-      "name": "number"
+      "name": "number",
+      "datatype": "int",
+      "pc": 10
     },
     {
-      "pc": 16,
-      "op": "PRINT",
-      "line": 16,
-      "datatype": "int"
-    },
-    {
-      "pc": 17,
+      "pc": 11,
       "op": "DEC",
       "line": 17,
       "symbol": "SY001",
       "name": "number"
     },
     {
-      "pc": 18,
+      "pc": 12,
       "op": "JUMP",
       "line": 6,
       "target": 2
     },
     {
-      "pc": 19,
+      "pc": 13,
       "op": "PRINT_STR",
       "line": 20,
       "text": "Finished"
     },
     {
-      "pc": 20,
+      "pc": 14,
       "op": "HALT",
       "line": 1
     }
   ],
   "optimization": {
-    "folded": 0,
-    "simplified": 0,
-    "branches_removed": 0,
-    "jumps_threaded": 0,
-    "jumps_removed": 0,
-    "unreachable_removed": 0,
-    "unused_decl_removed": 0,
+    "level": 3,
+    "phase4": {
+      "folded": 0,
+      "simplified": 0,
+      "branches_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "sizes": {
+      "plain": 21,
+      "phase4": 21,
+      "optimizer1": 21,
+      "optimizer2": 15
+    },
+    "max_stack": {
+      "plain": 2,
+      "final": 1
+    },
+    "optimizer1": {
+      "constants_propagated": 0,
+      "ir_folded": 0,
+      "ir_simplified": 0,
+      "branches_folded": 0,
+      "dead_updates_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "optimizer2": {
+      "operands_reordered": 0,
+      "immediate_operands": 3,
+      "compare_and_branch": 2,
+      "not_branch": 0,
+      "print_var": 1,
+      "print_constant": 0,
+      "updates_merged": 0,
+      "loads_to_dup": 0
+    },
     "instructions_before": 21,
-    "instructions_after": 21
+    "instructions_after": 15
   }
 }
