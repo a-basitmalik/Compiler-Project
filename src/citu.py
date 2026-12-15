@@ -8,6 +8,13 @@
     python3 src/citu.py examples/01_basic_io.citu --show-ir --no-opt
     python3 src/citu.py examples/08_optimizer2.citu --show-ir -O2
 
+Phase 6 (executable generation and linking):
+    python3 src/citu.py examples/02_eligibility.citu --exe          .casm .cobj .cxe .map
+    python3 src/citu.py examples/02_eligibility.citu -S             stop after the assembly
+    python3 src/citu.py examples/02_eligibility.citu -c             stop after the object file
+    python3 src/citu.py examples/02_eligibility.citu --run --input in.txt   build, run, output.txt
+    python3 src/citu.py examples/02_eligibility.citu --exe --standalone     + a file you can start directly
+
 Optimization levels (Phase 5): -O0 is the plain part 1 code (same as
 --no-opt), -O1 adds the Phase 4 part 2 optimizer, -O2 adds Optimizer 1
 (machine-independent) and -O3, the default, adds Optimizer 2 (machine-
@@ -27,6 +34,8 @@ from parser import parse  # noqa: E402
 from semantic import analyze  # noqa: E402
 from codegen import listing  # noqa: E402
 from pipeline import compile_ir  # noqa: E402
+from linker import LinkError  # noqa: E402
+import toolchain  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUTS = ("tokens.json", "ast.json", "symbols.json", "ir.json")
@@ -114,6 +123,14 @@ def main(argv=None):
     ap.add_argument("-O", dest="level", type=int, choices=(0, 1, 2, 3), default=3,
                     help="optimization level: 0 none, 1 Phase 4 part 2, 2 + Optimizer 1, 3 + Optimizer 2 (default)")
     ap.add_argument("--out", help="output root folder (default: build/)")
+    g = ap.add_argument_group("Phase 6: executable generation and linking")
+    g.add_argument("--exe", action="store_true", help="assemble, link with the runtime library and write <name>.cxe")
+    g.add_argument("-S", dest="asm_only", action="store_true", help="stop after writing the assembly <name>.casm")
+    g.add_argument("-c", dest="obj_only", action="store_true", help="stop after writing the object file <name>.cobj")
+    g.add_argument("--run", action="store_true", help="build the executable and run it; output also goes to output.txt")
+    g.add_argument("--input", help="file to use as the program's input with --run (default: the keyboard)")
+    g.add_argument("--strip", action="store_true", help="leave the symbol table out of the executable")
+    g.add_argument("--standalone", action="store_true", help="also write <name>, a single file that runs with python3")
     args = ap.parse_args(argv)
 
     ok, out_dir, err, code, report = compile_file(args.file, args.out, args.tokens_only, args.parse_only,
@@ -142,7 +159,63 @@ def main(argv=None):
               f"max stack {report['max_stack']['plain']} -> {report['max_stack']['final']}")
     if args.show_ir and code:
         print(listing(code))
+    if code and (args.exe or args.asm_only or args.obj_only or args.run or args.standalone):
+        return build_and_run(args, code, out_dir)
     return 0
+
+
+def build_and_run(args, code, out_dir):
+    """Phase 6: assembly, object file, link, executable and (with --run) the run itself."""
+    name = os.path.basename(out_dir)
+    with open(os.path.join(out_dir, "symbols.json"), encoding="utf-8") as f:
+        variables = json.load(f)["symbols"]
+    stop = "asm" if args.asm_only else "obj" if args.obj_only else None
+    for ext in (".casm", ".cobj", ".cxe", ".map", ""):        # "" = the standalone file
+        path = os.path.join(out_dir, name + ext)
+        if os.path.isfile(path):
+            os.remove(path)
+    try:
+        built = toolchain.build_executable(code, variables, out_dir, name, os.path.basename(args.file),
+                                           stop, args.strip, args.standalone)
+    except (CituError, LinkError) as e:
+        stage = getattr(e, "stage", "linker")
+        print(f"{args.file}: {stage} error: {getattr(e, 'message', e)}", file=sys.stderr)
+        return 1
+    rel = os.path.relpath(out_dir)
+    print("wrote " + ", ".join(f"{rel}/{os.path.basename(p)}" for p in built["paths"].values()))
+    if "linker" in built:
+        ln = built["linker"]
+        text, rodata, bss = (ln.segments[s][1] for s in (1, 2, 3))
+        print(f"linked {len(ln.objects)} modules ({len(ln.why)} from libcitu.clib), {ln.applied} relocations; "
+              f"text {text} B, rodata {rodata} B, bss {bss} B, entry _start = 0x{ln.address['_start']:x}")
+    if not args.run or stop:
+        return 0
+    if args.input:
+        with open(args.input, "rb") as f:
+            feed = iter(f.read())
+
+        def read():
+            b = next(feed, None)
+            return b"" if b is None else bytes([b])
+    else:
+        read = None
+    captured = bytearray()
+
+    def write(b):
+        captured.extend(b)
+        sys.stdout.buffer.write(b)
+        sys.stdout.flush()
+    print("---- running " + os.path.basename(built["paths"]["cxe"]) + " ----", flush=True)
+    try:
+        status = toolchain.cvm.Machine(toolchain.cvm.Image(built["exe"]), read=read, write=write).run()
+    except toolchain.cvm.Fault as e:
+        sys.stdout.flush()
+        print(f"runtime error: {e}", file=sys.stderr)
+        status = 1
+    with open(os.path.join(out_dir, "output.txt"), "wb") as f:
+        f.write(captured)
+    print(f"---- exit status {status}; output saved to {rel}/output.txt ----")
+    return status
 
 
 if __name__ == "__main__":

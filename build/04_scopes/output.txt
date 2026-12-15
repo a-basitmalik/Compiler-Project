@@ -1,0 +1,4 @@
+Inner count is false
+30
+20
+10

@@ -1,0 +1,10 @@
+Counting down from
+2
+2000
+1000
+0
+-1000
+-2000
+true
+false
+2147483647

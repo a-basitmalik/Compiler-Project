@@ -148,5 +148,65 @@ python3 -m unittest tests.test_phase5 -v
 | `tests/vm_reference.py` | Test-only reference run of v1 and v2 code that counts executed instructions |
 | `tests/test_phase5.py` | CFG, propagation, dead updates, superinstructions, operand order, same-output and CLI tests |
 
-The two older CLI tests now pass `-O1`, the level they were written for. Running the instructions on the real
-VM (and `output.txt`) is the next phase.
+The two older CLI tests now pass `-O1`, the level they were written for.
+
+## Phase 6 - Executable Generation and Linker
+
+Phase 6 turns the optimized IR into a real executable file and runs it. It follows the same steps as
+`gcc -S`, `as`, `ar`, `ld` and the operating system loader:
+
+```
+ir.json ──emitter──▶ prog.casm ──assembler──▶ prog.cobj ─┐
+                                                          ├─linker──▶ prog.cxe + prog.map ──loader + CVM──▶ output.txt
+runtime/*.casm ──assembler──▶ crt0.cobj + libcitu.clib ──┘
+```
+
+1. **Target machine (CVM)** (`src/cvm.py`): a byte-code CPU with flat byte memory, 32-bit ints, an operand
+   stack, a call stack and 4 system calls (exit, putc, getc, putc to stderr). Each instruction is 1 opcode byte plus
+   its operand. Page 0 is never mapped (a null address faults), code is read-only, and dividing by 0 traps.
+2. **Emitter** (`src/emitter.py`): instruction selection from v1/v2 IR to CVM assembly. Variables become 4-byte
+   `.bss` words (`v_SY001`), strings go in `.rodata` (shared when equal), `print` / `input` become `CALL`s
+   to runtime routines, and v2 superinstructions are split (`ADD_I 5` -> `PUSH 5`, `ADD`).
+3. **Assembler** (`src/assembler.py`): two passes. Pass 1 places labels, pass 2 encodes the bytes. Every
+   address operand becomes an `R_ABS32` relocation because addresses are only known after linking.
+4. **Object files and libraries** (`src/objfile.py`): `.cobj` holds `.text`, `.rodata`, the `.bss` size, a symbol
+   table (local / global / undefined) and relocations. `.clib` is a static library: object members plus a symbol index.
+5. **Runtime library** (`runtime/`, written in CVM assembly): `crt0` (`_start` calls `main`, then exits 0), `print`
+   (strings, bools and ints, including -2147483648), `input` (ints with a sign, bools as true / false / 1 / 0) and
+   `panic` (prints `runtime error: ...` and exits 1). It is rebuilt into `build/lib/` when a source changes.
+6. **Linker** (`src/linker.py`): links every object it is given, and only the library members that define a symbol
+   that is still missing. This repeats until nothing changes, so `input` pulls in `panic`. It then:
+   - reports `undefined reference` and `multiple definition` errors and keeps local names private;
+   - lays out `.text`, `.rodata` and `.bss` from `0x1000`;
+   - applies the relocations;
+   - writes the `.cxe` (header, entry point, segments, crc32, symbols unless `--strip`) and a link map.
+7. **Loader** (`src/cvm.py`): checks the magic number, version and crc32, maps the segments and starts at `_start`.
+   `output.txt` gets everything the program printed.
+
+```
+python3 src/citu.py examples/09_executable.citu --run --input inputs/09_executable.txt
+python3 src/citu.py examples/02_eligibility.citu -S        # stop after prog.casm
+python3 src/citu.py examples/02_eligibility.citu -c        # stop after prog.cobj
+python3 src/citu.py examples/02_eligibility.citu --exe --standalone
+echo "20 true" | build/02_eligibility/02_eligibility        # runs on its own (only python3 needed)
+python3 src/objdump.py build/02_eligibility/02_eligibility.cobj   # symbols, relocations, disassembly
+python3 src/objdump.py build/02_eligibility/02_eligibility.cxe    # the same code after linking
+python3 src/linker.py build/lib/crt0.cobj build/09_executable/09_executable.cobj build/lib/libcitu.clib -o a.cxe --map a.map
+python3 src/cvm.py a.cxe
+python3 -m unittest tests.test_phase6 -v
+```
+
+A normal compile (no Phase 6 option) still writes only the four JSON files, so the earlier phases are unchanged.
+
+| File | Purpose |
+|------|---------|
+| `src/cvm.py` | The target machine, the instruction table and the executable loader (no other imports, so it can be embedded) |
+| `src/emitter.py` | IR -> CVM assembly (instruction selection, data layout, runtime calls) |
+| `src/assembler.py` | CVM assembly -> object file (two passes, relocations) |
+| `src/objfile.py` | The `.cobj` and `.clib` binary formats |
+| `src/linker.py` | Symbol resolution, library member selection, layout, relocation, `.cxe` and link map |
+| `src/toolchain.py` | Runs the steps in order, rebuilds the runtime library, writes the standalone executable |
+| `src/objdump.py` | Dumps `.cobj`, `.clib` and `.cxe` files with disassembly |
+| `runtime/*.casm` | `crt0` and the `libcitu` members `print`, `input` and `panic` |
+| `examples/09_executable.citu`, `inputs/` | Runtime example and the input used for every `build/*/output.txt` |
+| `tests/test_phase6.py` | Emitter, assembler, formats, linker, loader, machine, same-output and CLI tests |

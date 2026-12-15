@@ -1,0 +1,44 @@
+Link map for 02_eligibility.cxe
+
+Modules (link order):
+  crt0.cobj
+  02_eligibility.cobj
+  libcitu.clib(input.cobj)
+  libcitu.clib(print.cobj)
+  libcitu.clib(panic.cobj)
+
+Library members pulled in:
+  libcitu.clib(input.cobj)           for __citu_read_int  (needed by 02_eligibility.cobj)
+  libcitu.clib(print.cobj)           for __citu_print_str  (needed by 02_eligibility.cobj)
+  libcitu.clib(panic.cobj)           for __citu_panic  (needed by libcitu.clib(input.cobj))
+
+Memory map:
+  segment      start      end   size  flags
+  .text     0x001000 0x00137d    893  RX
+      0x001000     12  crt0.cobj
+      0x00100c     92  02_eligibility.cobj
+      0x001068    515  libcitu.clib(input.cobj)
+      0x00126c    220  libcitu.clib(print.cobj)
+      0x001348     53  libcitu.clib(panic.cobj)
+  .rodata   0x001380 0x001418    152  R
+      0x001380     22  02_eligibility.cobj
+      0x001398     98  libcitu.clib(input.cobj)
+      0x0013fc     11  libcitu.clib(print.cobj)
+      0x001408     16  libcitu.clib(panic.cobj)
+  .bss      0x001420 0x001450     48  RW
+      0x001420      8  02_eligibility.cobj
+      0x001428     16  libcitu.clib(input.cobj)
+      0x001438     24  libcitu.clib(print.cobj)
+
+Global symbols:
+  0x001000  _start                 crt0.cobj
+  0x00100c  main                   02_eligibility.cobj
+  0x001068  __citu_read_int        libcitu.clib(input.cobj)
+  0x001136  __citu_read_bool       libcitu.clib(input.cobj)
+  0x00126c  __citu_print_str       libcitu.clib(print.cobj)
+  0x00128b  __citu_print_bool      libcitu.clib(print.cobj)
+  0x0012a6  __citu_print_int       libcitu.clib(print.cobj)
+  0x001348  __citu_panic           libcitu.clib(panic.cobj)
+
+Entry point: _start = 0x001000
+Relocations applied: 118

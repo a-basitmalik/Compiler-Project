@@ -1,0 +1,178 @@
+; libcitu: input.cobj - input routines used by input(...).
+; Values are separated by spaces, tabs or new lines. An int is an optional
+; sign and digits; a bool is true, false, 1 or 0. Anything else, or running out
+; of input, stops the program through __citu_panic.
+        .text
+        .global __citu_read_int, __citu_read_bool
+        .extern __citu_panic
+
+; ( -- n )
+__citu_read_int:
+        CALL in_first           ; in_c = first character of the value
+        PUSH 0
+        STORE ri_neg
+        PUSH 0
+        STORE ri_n
+        PUSH 0
+        STORE ri_digits
+        LOAD in_c
+        PUSH '-'
+        EQ
+        JZ ri_plus
+        PUSH 1
+        STORE ri_neg
+        JMP ri_next
+ri_plus:
+        LOAD in_c
+        PUSH '+'
+        EQ
+        JZ ri_loop
+ri_next:
+        SYS 2
+        STORE in_c
+ri_loop:                        ; in_c is the next character
+        LOAD in_c
+        PUSH '0'
+        GE
+        LOAD in_c
+        PUSH '9'
+        LE
+        MUL                     ; 1 when in_c is a digit
+        JZ ri_done
+        LOAD ri_n
+        PUSH 10
+        MUL
+        LOAD in_c
+        PUSH '0'
+        SUB
+        ADD
+        STORE ri_n
+        ADDM ri_digits, 1
+        JMP ri_next
+ri_done:
+        LOAD ri_digits
+        JZ ri_bad               ; no digits at all
+        CALL in_at_end
+        JZ ri_bad               ; something like 12abc
+        LOAD ri_n
+        LOAD ri_neg
+        JZ ri_ret
+        NEG
+ri_ret: RET
+ri_bad: PUSH m_int
+        CALL __citu_panic
+
+; ( -- b )
+__citu_read_bool:
+        CALL in_first
+        LOAD in_c
+        PUSH 't'
+        EQ
+        JZ rb_f
+        PUSH k_rue
+        CALL in_expect
+        PUSH 1
+        JMP rb_end
+rb_f:   LOAD in_c
+        PUSH 'f'
+        EQ
+        JZ rb_1
+        PUSH k_alse
+        CALL in_expect
+        PUSH 0
+        JMP rb_end
+rb_1:   LOAD in_c
+        PUSH '1'
+        EQ
+        JZ rb_0
+        PUSH 1
+        JMP rb_one
+rb_0:   LOAD in_c
+        PUSH '0'
+        EQ
+        JZ rb_bad
+        PUSH 0
+rb_one: SYS 2                   ; 1 / 0 are one character: read the one after it
+        STORE in_c
+rb_end: CALL in_at_end          ; the value must end here
+        JZ rb_bad
+        RET
+rb_bad: PUSH m_bool
+        CALL __citu_panic
+
+; ---- local helpers (not exported, so they cannot clash with other modules)
+
+; skip white space; in_c = first other character; stop at the end of input
+in_first:
+if_loop: SYS 2
+        STORE in_c
+        CALL in_space
+        JNZ if_loop
+        LOAD in_c
+        PUSH -1
+        EQ
+        JZ if_ok
+        PUSH m_eof
+        CALL __citu_panic
+if_ok:  RET
+
+; ( -- flag )  is in_c a space, tab, CR or LF
+in_space:
+        LOAD in_c
+        PUSH ' '
+        EQ
+        LOAD in_c
+        PUSH 9
+        EQ
+        ADD
+        LOAD in_c
+        PUSH 10
+        EQ
+        ADD
+        LOAD in_c
+        PUSH 13
+        EQ
+        ADD
+        RET
+
+; ( -- flag )  does a value end at in_c (white space or end of input)
+in_at_end:
+        CALL in_space
+        LOAD in_c
+        PUSH -1
+        EQ
+        ADD
+        RET
+
+; ( addr -- )  the next characters must be the string at addr; then in_c = the one after
+in_expect:
+ie_loop: DUP
+        LOADB                   ; addr want
+        DUP
+        JZ ie_done
+        SYS 2                   ; addr want got
+        NE
+        JNZ ie_bad
+        PUSH 1
+        ADD
+        JMP ie_loop
+ie_done: DROP
+        DROP
+        SYS 2
+        STORE in_c
+        RET
+ie_bad: PUSH m_bool
+        CALL __citu_panic
+
+        .rodata
+k_rue:  .asciz "rue"
+k_alse: .asciz "alse"
+m_int:  .asciz "input: expected an int"
+m_bool: .asciz "input: expected a bool (true, false, 1 or 0)"
+m_eof:  .asciz "input: no more input"
+
+        .bss
+in_c:      .space 4
+ri_n:      .space 4
+ri_neg:    .space 4
+ri_digits: .space 4

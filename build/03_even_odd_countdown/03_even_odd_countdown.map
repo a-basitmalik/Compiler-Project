@@ -1,0 +1,44 @@
+Link map for 03_even_odd_countdown.cxe
+
+Modules (link order):
+  crt0.cobj
+  03_even_odd_countdown.cobj
+  libcitu.clib(input.cobj)
+  libcitu.clib(print.cobj)
+  libcitu.clib(panic.cobj)
+
+Library members pulled in:
+  libcitu.clib(input.cobj)           for __citu_read_int  (needed by 03_even_odd_countdown.cobj)
+  libcitu.clib(print.cobj)           for __citu_print_str  (needed by 03_even_odd_countdown.cobj)
+  libcitu.clib(panic.cobj)           for __citu_panic  (needed by libcitu.clib(input.cobj))
+
+Memory map:
+  segment      start      end   size  flags
+  .text     0x001000 0x001399    921  RX
+      0x001000     12  crt0.cobj
+      0x00100c    118  03_even_odd_countdown.cobj
+      0x001084    515  libcitu.clib(input.cobj)
+      0x001288    220  libcitu.clib(print.cobj)
+      0x001364     53  libcitu.clib(panic.cobj)
+  .rodata   0x0013a0 0x001434    148  R
+      0x0013a0     18  03_even_odd_countdown.cobj
+      0x0013b4     98  libcitu.clib(input.cobj)
+      0x001418     11  libcitu.clib(print.cobj)
+      0x001424     16  libcitu.clib(panic.cobj)
+  .bss      0x001440 0x00146c     44  RW
+      0x001440      4  03_even_odd_countdown.cobj
+      0x001444     16  libcitu.clib(input.cobj)
+      0x001454     24  libcitu.clib(print.cobj)
+
+Global symbols:
+  0x001000  _start                 crt0.cobj
+  0x00100c  main                   03_even_odd_countdown.cobj
+  0x001084  __citu_read_int        libcitu.clib(input.cobj)
+  0x001152  __citu_read_bool       libcitu.clib(input.cobj)
+  0x001288  __citu_print_str       libcitu.clib(print.cobj)
+  0x0012a7  __citu_print_bool      libcitu.clib(print.cobj)
+  0x0012c2  __citu_print_int       libcitu.clib(print.cobj)
+  0x001364  __citu_panic           libcitu.clib(panic.cobj)
+
+Entry point: _start = 0x001000
+Relocations applied: 121

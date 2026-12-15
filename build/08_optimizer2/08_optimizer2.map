@@ -1,0 +1,44 @@
+Link map for 08_optimizer2.cxe
+
+Modules (link order):
+  crt0.cobj
+  08_optimizer2.cobj
+  libcitu.clib(input.cobj)
+  libcitu.clib(print.cobj)
+  libcitu.clib(panic.cobj)
+
+Library members pulled in:
+  libcitu.clib(input.cobj)           for __citu_read_int  (needed by 08_optimizer2.cobj)
+  libcitu.clib(print.cobj)           for __citu_print_int  (needed by 08_optimizer2.cobj)
+  libcitu.clib(panic.cobj)           for __citu_panic  (needed by libcitu.clib(input.cobj))
+
+Memory map:
+  segment      start      end   size  flags
+  .text     0x001000 0x001405   1029  RX
+      0x001000     12  crt0.cobj
+      0x00100c    226  08_optimizer2.cobj
+      0x0010f0    515  libcitu.clib(input.cobj)
+      0x0012f4    220  libcitu.clib(print.cobj)
+      0x0013d0     53  libcitu.clib(panic.cobj)
+  .rodata   0x001410 0x001498    136  R
+      0x001410      8  08_optimizer2.cobj
+      0x001418     98  libcitu.clib(input.cobj)
+      0x00147c     11  libcitu.clib(print.cobj)
+      0x001488     16  libcitu.clib(panic.cobj)
+  .bss      0x0014a0 0x0014d8     56  RW
+      0x0014a0     16  08_optimizer2.cobj
+      0x0014b0     16  libcitu.clib(input.cobj)
+      0x0014c0     24  libcitu.clib(print.cobj)
+
+Global symbols:
+  0x001000  _start                 crt0.cobj
+  0x00100c  main                   08_optimizer2.cobj
+  0x0010f0  __citu_read_int        libcitu.clib(input.cobj)
+  0x0011be  __citu_read_bool       libcitu.clib(input.cobj)
+  0x0012f4  __citu_print_str       libcitu.clib(print.cobj)
+  0x001313  __citu_print_bool      libcitu.clib(print.cobj)
+  0x00132e  __citu_print_int       libcitu.clib(print.cobj)
+  0x0013d0  __citu_panic           libcitu.clib(panic.cobj)
+
+Entry point: _start = 0x001000
+Relocations applied: 138

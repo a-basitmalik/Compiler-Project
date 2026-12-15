@@ -1,0 +1,30 @@
+; libcitu: panic.cobj - stop the program with a run-time error.
+        .text
+        .global __citu_panic
+
+; ( msg -- )  print "runtime error: <msg>" on stderr and exit with status 1
+__citu_panic:
+        PUSH s_prefix
+        CALL pn_puts
+        CALL pn_puts            ; the message
+        PUSH 10
+        SYS 3
+        PUSH 1
+        SYS 0                   ; exit(1)
+
+; ( addr -- )  write a 0-terminated string to stderr (local helper)
+pn_puts:
+pn_loop: DUP
+        LOADB
+        DUP
+        JZ pn_end
+        SYS 3
+        PUSH 1
+        ADD
+        JMP pn_loop
+pn_end: DROP
+        DROP
+        RET
+
+        .rodata
+s_prefix: .asciz "runtime error: "

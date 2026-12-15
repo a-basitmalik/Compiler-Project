@@ -1,0 +1,222 @@
+{
+  "format": "citu-vm-v2",
+  "source": "09_executable.citu",
+  "optimized": true,
+  "opt_level": 3,
+  "max_stack": 1,
+  "variables": [
+    {
+      "symbol_id": "SY001",
+      "name": "n",
+      "datatype": "int"
+    },
+    {
+      "symbol_id": "SY002",
+      "name": "loud",
+      "datatype": "bool"
+    }
+  ],
+  "instructions": [
+    {
+      "pc": 0,
+      "op": "DECL",
+      "line": 6,
+      "symbol": "SY001",
+      "name": "n",
+      "datatype": "int"
+    },
+    {
+      "pc": 1,
+      "op": "DECL",
+      "line": 7,
+      "symbol": "SY002",
+      "name": "loud",
+      "datatype": "bool"
+    },
+    {
+      "pc": 2,
+      "op": "INPUT",
+      "line": 9,
+      "symbol": "SY001",
+      "name": "n",
+      "datatype": "int"
+    },
+    {
+      "pc": 3,
+      "op": "INPUT",
+      "line": 10,
+      "symbol": "SY002",
+      "name": "loud",
+      "datatype": "bool"
+    },
+    {
+      "pc": 4,
+      "op": "PRINT_STR",
+      "line": 12,
+      "text": "Counting down from"
+    },
+    {
+      "op": "PRINT_VAR",
+      "line": 13,
+      "symbol": "SY001",
+      "name": "n",
+      "datatype": "int",
+      "pc": 5
+    },
+    {
+      "pc": 6,
+      "op": "LOAD",
+      "line": 14,
+      "symbol": "SY001",
+      "name": "n"
+    },
+    {
+      "op": "JUMP_UNLESS_I",
+      "line": 14,
+      "cmp": "GT",
+      "value": -3,
+      "target": 13,
+      "pc": 7
+    },
+    {
+      "pc": 8,
+      "op": "LOAD",
+      "line": 16,
+      "symbol": "SY001",
+      "name": "n"
+    },
+    {
+      "op": "MUL_I",
+      "line": 16,
+      "value": 1000,
+      "pc": 9
+    },
+    {
+      "pc": 10,
+      "op": "PRINT",
+      "line": 16,
+      "datatype": "int"
+    },
+    {
+      "pc": 11,
+      "op": "DEC",
+      "line": 17,
+      "symbol": "SY001",
+      "name": "n"
+    },
+    {
+      "pc": 12,
+      "op": "JUMP",
+      "line": 14,
+      "target": 6
+    },
+    {
+      "op": "PRINT_VAR",
+      "line": 19,
+      "symbol": "SY002",
+      "name": "loud",
+      "datatype": "bool",
+      "pc": 13
+    },
+    {
+      "pc": 14,
+      "op": "LOAD",
+      "line": 20,
+      "symbol": "SY002",
+      "name": "loud"
+    },
+    {
+      "op": "JUMP_IF_TRUE",
+      "line": 20,
+      "target": 19,
+      "pc": 15
+    },
+    {
+      "pc": 16,
+      "op": "LOAD",
+      "line": 20,
+      "symbol": "SY001",
+      "name": "n"
+    },
+    {
+      "op": "LT_I",
+      "line": 20,
+      "value": 0,
+      "pc": 17
+    },
+    {
+      "pc": 18,
+      "op": "JUMP",
+      "line": 20,
+      "target": 20
+    },
+    {
+      "pc": 19,
+      "op": "PUSH_BOOL",
+      "line": 20,
+      "value": false
+    },
+    {
+      "pc": 20,
+      "op": "PRINT",
+      "line": 20,
+      "datatype": "bool"
+    },
+    {
+      "op": "PRINT_STR",
+      "line": 21,
+      "text": "2147483647",
+      "pc": 21
+    },
+    {
+      "pc": 22,
+      "op": "HALT",
+      "line": 4
+    }
+  ],
+  "optimization": {
+    "level": 3,
+    "phase4": {
+      "folded": 1,
+      "simplified": 0,
+      "branches_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "sizes": {
+      "plain": 32,
+      "phase4": 31,
+      "optimizer1": 31,
+      "optimizer2": 23
+    },
+    "max_stack": {
+      "plain": 2,
+      "final": 1
+    },
+    "optimizer1": {
+      "constants_propagated": 0,
+      "ir_folded": 0,
+      "ir_simplified": 0,
+      "branches_folded": 0,
+      "dead_updates_removed": 0,
+      "jumps_threaded": 0,
+      "jumps_removed": 0,
+      "unreachable_removed": 0,
+      "unused_decl_removed": 0
+    },
+    "optimizer2": {
+      "operands_reordered": 0,
+      "immediate_operands": 3,
+      "compare_and_branch": 1,
+      "not_branch": 1,
+      "print_var": 2,
+      "print_constant": 1,
+      "updates_merged": 0,
+      "loads_to_dup": 0
+    },
+    "instructions_before": 32,
+    "instructions_after": 23
+  }
+}
