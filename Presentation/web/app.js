@@ -250,15 +250,63 @@ function RenderPipeline() {
     `: ${Escape(Error_.message)} <button id="JumpToError">show in editor</button>`;
 }
 
+// ---- the real files on disk, shown as extra tabs of the phase that wrote them ------------------------
+const FileNotes = {
+  "tokens.json": "The lexer's output: every token with its kind, lexeme, line and column.",
+  "ast.json": "The abstract syntax tree built by the parser. It is saved after Phase 3 has checked it, so each expression also carries its type.",
+  "symbols.json": "The symbol table and the scopes from semantic analysis.",
+  "ir.json": "The stack-machine code (IR) for the optimization level chosen at the top",
+  "output.txt": "Everything the program printed when it ran on the virtual machine.",
+  "diagnostics.json": "The error that stopped the compilation.",
+};
+function FilePhases(File) {
+  const Name = File.path.split("/").pop();
+  if (File.path.startsWith("build/lib/")) return State.Result.reached.includes("backend") ? ["phase6"] : [];   // shared, left from earlier runs
+  if (Name === "tokens.json" || Name === "ast.json") return ["phase2"];
+  if (Name === "symbols.json") return ["phase3"];
+  if (Name === "ir.json") return ["phase4", "phase5"];
+  if (Name === "output.txt") return ["run"];
+  if (Name === "diagnostics.json") return State.Result.error ? [State.Result.error.phase] : [];
+  if (/\.(casm|cobj|cxe|map)$/.test(Name)) return ["phase6"];
+  return [];
+}
+function PhaseFiles(Phase) {
+  const Files = (State.Result && State.Result.files) || [];
+  return Files.map((File, Index) => {
+    const Name = File.path.split("/").pop();
+    return { File, Index, Tab: File.path.startsWith("build/lib/") ? "lib/" + Name : Name };
+  }).filter(Item => FilePhases(Item.File).includes(Phase.Id));
+}
+function FileNote(Name) {
+  if (Name === "ir.json") return `${FileNotes[Name]} (<b>-O${State.Result.level}</b>).`;
+  if (FileNotes[Name]) return FileNotes[Name];
+  if (Name.endsWith(".casm")) return "The assembly text the emitter wrote.";
+  if (Name.endsWith(".cobj")) return "The object file the assembler made from the .casm (binary: decoded first, then the raw bytes).";
+  if (Name.endsWith(".cxe")) return "The executable the linker produced (binary: decoded first, then the raw bytes).";
+  if (Name.endsWith(".map")) return "The linker's map: where every section and symbol ended up.";
+  if (Name.endsWith(".clib")) return "The runtime library (archive of .cobj members) the linker pulled from.";
+  return "A file written by this phase.";
+}
+
 function RenderPhase() {
   const Phase = Phases.find(Item => Item.Id === State.Phase);
-  if (!State.Tab || !Phase.Tabs.includes(State.Tab)) State.Tab = Phase.Tabs[0];
-  Element("SubTabs").innerHTML = Phase.Tabs.map(Tab =>
-    `<button class="${Tab === State.Tab ? "Active" : ""}" data-tab="${Escape(Tab)}">${Escape(Tab)}</button>`).join("");
+  const FileTabs = Phase.Id === "files" ? [] : PhaseFiles(Phase);
+  if (!State.Tab || !(Phase.Tabs.includes(State.Tab) || FileTabs.some(Item => Item.Tab === State.Tab))) State.Tab = Phase.Tabs[0];
+  const Button = (Tab, Extra) =>
+    `<button class="${Extra}${Tab === State.Tab ? " Active" : ""}" data-tab="${Escape(Tab)}">${Escape(Tab)}</button>`;
+  Element("SubTabs").innerHTML = Phase.Tabs.map(Tab => Button(Tab, "")).join("") +
+    (FileTabs.length ? `<span class="TabLabel">Files written:</span>` + FileTabs.map(Item => Button(Item.Tab, "FileTab")).join("") : "");
   const View = Element("PhaseView");
   View.innerHTML = "";
   if (Phase.Id !== "phase1" && !State.Result) {
     View.innerHTML = `<div class="Empty">Press <b>Run all phases</b> (Ctrl+Enter) to compile <b>${Escape(State.CurrentName || "")}</b> and see what ${Escape(Phase.Title)} produces.</div>`;
+    return;
+  }
+  const FileTab = FileTabs.find(Item => Item.Tab === State.Tab);
+  if (FileTab) {
+    View.innerHTML = Explain(`${FileNote(FileTab.Tab.split("/").pop())} This is the real file on disk: <code>Presentation/workspace/${Escape(FileTab.File.path)}</code>.`) +
+      `<div class="FileContent" id="FileContent"></div>`;
+    ShowGeneratedFile(FileTab.Index);
     return;
   }
   const Draw = Views[Phase.Id + "/" + State.Tab];

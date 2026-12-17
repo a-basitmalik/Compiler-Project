@@ -93,6 +93,8 @@ select { font: inherit; background: var(--PanelLight); color: var(--Text); borde
 .Tabs { display: flex; gap: 2px; padding: 6px 10px 0; background: var(--Background); border-bottom: 1px solid var(--Border); flex-wrap: wrap; }
 .Tabs button { border-radius: 6px 6px 0 0; border-bottom: 0; background: transparent; color: var(--Muted); }
 .Tabs button.Active { background: var(--Panel); color: var(--Text); border-color: var(--Border); }
+.Tabs .TabLabel { align-self: center; margin: 0 4px 0 14px; color: var(--Muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.Tabs button.FileTab { font-family: var(--Mono); font-size: 12px; }
 .PhaseView { flex: 1; overflow: auto; padding: 12px 14px 30px; background: var(--Panel); }
 .Empty { color: var(--Muted); padding: 30px; text-align: center; }
 .Explain { color: var(--Muted); max-width: 980px; line-height: 1.5; margin: 0 0 12px; }
