@@ -1,0 +1,43 @@
+(* ===========================================================================
+   Phase 1 - the Citu grammar (EBNF)
+   ===========================================================================
+   { x }   repeat zero or more times      [ x ]   optional      a | b   choice
+   "text"  an exact token
+
+   The grammar is LL(1): every choice can be made by looking at one token.
+   Left recursion is written as repetition ({ ... }), so a recursive-descent
+   parser with one method per rule reads it from left to right.
+   =========================================================================== *)
+
+Program       = "main" "(" ")" Block EOF ;
+Block         = "{" { Statement } "}" ;
+Statement     = VarDecl | AssignStmt | InputStmt | PrintStmt
+              | IfStmt | WhileStmt | UpdateStmt | Block ;
+VarDecl       = Type Identifier [ "meindalo" Expression ] ";" ;
+Type          = "int" | "bool" ;
+AssignStmt    = Identifier "meindalo" Expression ";" ;
+InputStmt     = "input" "(" Identifier ")" ";" ;
+PrintStmt     = "print" "(" ( StringLiteral | Expression ) ")" ";" ;
+IfStmt        = "agar" "(" Expression ")" Block [ "magar" Block ] ;
+WhileStmt     = "jab" "tak" "(" Expression ")" Block ;
+UpdateStmt    = Identifier ( "++" | "--" ) ";" ;
+
+Expression    = OrExpr ;
+OrExpr        = AndExpr { "||" AndExpr } ;
+AndExpr       = EqExpr { "&&" EqExpr } ;
+EqExpr        = RelExpr { ( "==" | "!=" ) RelExpr } ;
+RelExpr       = AddExpr { ( "<" | "<=" | ">" | ">=" ) AddExpr } ;
+AddExpr       = MulExpr { ( "+" | "-" ) MulExpr } ;
+MulExpr       = UnaryExpr { ( "*" | "/" | "%" ) UnaryExpr } ;
+UnaryExpr     = ( "!" | "-" ) UnaryExpr | Primary ;
+Primary       = Integer | "true" | "false" | Identifier | "(" Expression ")" ;
+
+Identifier    = IDENT ;        (* letter or _ , then letters, digits or _ ; not a keyword *)
+Integer       = INT_LIT ;      (* one or more digits *)
+StringLiteral = STRING_LIT ;   (* "text" with the escapes \n \t \" \\ *)
+
+(* Type rules (checked in Phase 3, not by the grammar):
+   - a variable is declared before use, once per block; inner blocks may hide outer names
+   - agar / jab tak conditions are bool; ++ and -- need an int variable
+   - meindalo needs a value of the variable's own type
+   - + - * / % < <= > >= need int; && || ! need bool; == != need two values of one type *)
