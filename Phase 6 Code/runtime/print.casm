@@ -1,0 +1,89 @@
+; libcitu: print.cobj - output routines used by print(...).
+; Calling convention: arguments on the operand stack, the routine removes them.
+; Every print ends the line, like print() in the Citu language.
+        .text
+        .global __citu_print_str, __citu_print_int, __citu_print_bool
+
+; ( addr -- )  print the 0-terminated string at addr and a newline
+__citu_print_str:
+ps_loop: DUP
+        LOADB                   ; addr c
+        DUP
+        JZ ps_end
+        SYS 1                   ; putc(c)
+        PUSH 1
+        ADD                     ; addr + 1
+        JMP ps_loop
+ps_end: DROP
+        DROP
+        PUSH 10
+        SYS 1                   ; newline
+        RET
+
+; ( b -- )  print true or false
+__citu_print_bool:
+        JZ pb_false
+        PUSH s_true
+        CALL __citu_print_str
+        RET
+pb_false:
+        PUSH s_false
+        CALL __citu_print_str
+        RET
+
+; ( n -- )  print a signed 32-bit int in decimal.
+; The digits are made from a NEGATIVE copy of n: -2147483648 has no positive
+; 32-bit twin, but every int has a negative one. With truncating division,
+; n % 10 is then 0..-9, so the digit is '0' - (n % 10).
+__citu_print_int:
+        STORE pi_n
+        PUSH 0
+        STORE pi_neg
+        LOAD pi_n
+        PUSH 0
+        LT
+        JZ pi_pos               ; n >= 0
+        PUSH 1
+        STORE pi_neg            ; n < 0: remember the sign, n is already negative
+        JMP pi_digits
+pi_pos: LOAD pi_n
+        NEG
+        STORE pi_n              ; now n <= 0
+pi_digits:
+        PUSH pi_end             ; fill the buffer backwards from its 0 terminator
+        STORE pi_p
+pi_loop:
+        ADDM pi_p, -1           ; p--
+        LOAD pi_p
+        PUSH '0'
+        LOAD pi_n
+        PUSH 10
+        MOD
+        SUB                     ; p  '0' - n % 10
+        STOREB                  ; *p = digit
+        LOAD pi_n
+        PUSH 10
+        DIV
+        DUP
+        STORE pi_n
+        JNZ pi_loop             ; until n == 0
+        LOAD pi_neg
+        JZ pi_out
+        ADDM pi_p, -1
+        LOAD pi_p
+        PUSH '-'
+        STOREB
+pi_out: LOAD pi_p
+        CALL __citu_print_str
+        RET
+
+        .rodata
+s_true:  .asciz "true"
+s_false: .asciz "false"
+
+        .bss
+pi_n:   .space 4
+pi_neg: .space 4
+pi_p:   .space 4
+pi_buf: .space 11               ; "-2147483648" is the longest int
+pi_end: .space 1                ; stays 0: the string terminator
