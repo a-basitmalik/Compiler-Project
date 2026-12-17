@@ -1,0 +1,42 @@
+/* Citu: nested loops.
+   Reads n, prints the multiplication table from 1 x 1 to n x n row by row,
+   then counts the pairs (a, b) with a < b <= n whose sum is even. */
+main()
+{
+    int n;
+    input(n);
+
+    // ---- 1. multiplication table: a jab tak inside a jab tak
+    int i meindalo 1;
+    jab tak (i <= n)                        // outer loop: one pass per row
+    {
+        print("Row");
+        print(i);
+        int j meindalo 1;                   // a fresh j for every row
+        jab tak (j <= n)                    // inner loop: one pass per column
+        {
+            print(i * j);
+            j++;
+        }
+        i++;
+    }
+
+    // ---- 2. pairs with an even sum: the inner loop starts after the outer one
+    int pairs meindalo 0;
+    int a meindalo 1;
+    jab tak (a <= n)
+    {
+        int b meindalo a + 1;
+        jab tak (b <= n)
+        {
+            agar ((a + b) % 2 == 0)         // an agar inside the inner loop
+            {
+                pairs++;
+            }
+            b++;
+        }
+        a++;
+    }
+    print("Pairs with an even sum");
+    print(pairs);
+}
