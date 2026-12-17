@@ -1,0 +1,41 @@
+// Assignment: x meindalo expression;  and  int x meindalo expression;
+main()
+{
+    int n;
+    input(n);
+
+    // Fibonacci numbers below n
+    int a meindalo 0;
+    int b meindalo 1;
+    jab tak (a < n)
+    {
+        print(a);
+        int next meindalo a + b;
+        a meindalo b;
+        b meindalo next;
+    }
+
+    // a running total
+    int total meindalo 0;
+    int i meindalo 1;
+    jab tak (i <= n)
+    {
+        total meindalo total + i;
+        i++;
+    }
+    print(total);
+
+    bool even meindalo n % 2 == 0;
+    agar (even)
+    {
+        print("n is even");
+    }
+    magar
+    {
+        print("n is odd");
+    }
+
+    int k meindalo 6;
+    k meindalo k * 7;   // known at compile time: -O2 prints 42 directly
+    print(k);
+}

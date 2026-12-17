@@ -1,0 +1,42 @@
+/* Citu: one program that uses every grammar rule.
+   It reads a number n and a flag, then works with them. */
+main()
+{
+    int n;                                  // VarDecl without a value
+    bool verbose;
+    int total meindalo 0;                   // VarDecl with meindalo
+    bool done meindalo false;
+
+    input(n);                               // InputStmt (int)
+    input(verbose);                         // InputStmt (bool)
+    print("Citu \"all rules\"\tdemo");      // PrintStmt with a string and escapes
+
+    int i meindalo 1;
+    jab tak (i <= n && !done)               // WhileStmt, &&, !, <=
+    {
+        total meindalo total + i * i;       // AssignStmt, + and *
+        agar (total > 50 || i == 7)         // IfStmt without magar, ||, >, ==
+        {
+            done meindalo true;
+        }
+        i++;                                // UpdateStmt ++
+    }
+
+    agar (total % 2 != 0)                   // IfStmt with magar, %, !=
+    {
+        print(total);
+    }
+    magar
+    {
+        print(-(total / 2) - 1);            // unary minus, /, -, parentheses
+    }
+
+    {                                       // a Block statement opens a new scope
+        int n meindalo 3;                   // hides the outer n
+        n--;                                // UpdateStmt --
+        print(n >= 2);                      // >=
+    }
+
+    print(verbose == (n < 10));             // == on bools, <
+    print(done);
+}
