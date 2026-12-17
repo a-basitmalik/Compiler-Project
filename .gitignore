@@ -1,3 +1,5 @@
-__pycache__/
-*.pyc
+bin/
+obj/
+build/
+Presentation/workspace/
 .DS_Store

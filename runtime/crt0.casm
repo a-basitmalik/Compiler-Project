@@ -1,9 +1,0 @@
-; crt0: start-up code, linked first into every Citu executable.
-; The loader starts the machine at _start. It calls the program's main and
-; exits with status 0 when main returns.
-        .text
-        .global _start
-        .extern main
-_start: CALL main
-        PUSH 0
-        SYS 0                   ; exit(0)
