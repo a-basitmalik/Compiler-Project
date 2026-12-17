@@ -52,6 +52,12 @@ public:
     // Code for the whole program, ending with HALT, every jump patched.
     InstructionList GenerateProgram(const Json& Program);
 
+    // What Backpatch() did, one entry per jump:
+    // {"pc", "op", "label", "target", "line", "direction"} (forward / backward).
+    Json BackpatchLog = Json::MakeArray();
+    // Every label with the pc it was placed at: {"name", "pc"}.
+    Json LabelTable() const;
+
 protected:
     // ---- emitting
     Json& Emit(const std::string& Op, const Json& Line, std::vector<Json::Field> Fields = {});

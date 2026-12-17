@@ -215,13 +215,33 @@ const Phases = [
   { Id: "phase3", Title: "Phase 3", Name: "Semantic analysis", Needs: "semantic", Timing: ["semantic"],
     Tabs: ["Symbol table", "Scopes", "Checks made", "Annotated AST"] },
   { Id: "phase4", Title: "Phase 4", Name: "Code generation", Needs: "codegen", Timing: ["ir_O0", "ir_O1"],
-    Tabs: ["IR -O0 (plain)", "IR -O1 (optimized)", "Instruction set"] },
+    Tabs: ["IR -O0 (plain)", "IR -O1 (optimized)", "Optimizations", "Backpatching", "Instruction set"] },
   { Id: "phase5", Title: "Phase 5", Name: "Optimization", Needs: "optimizer", Timing: ["ir_O2", "ir_O3"],
     Tabs: ["Stages", "Control-flow graph", "Optimizer reports", "Levels compared"] },
   { Id: "phase6", Title: "Phase 6", Name: "Assembly & linking", Needs: "backend", Timing: ["backend"],
     Tabs: ["Assembly (.casm)", "Object file (.cobj)", "Runtime library", "Link map", "Executable (.cxe)"] },
   { Id: "run", Title: "Run", Name: "Virtual machine", Needs: "run", Timing: ["run"], Tabs: ["Output"] },
   { Id: "files", Title: "Files", Name: "Generated files", Needs: null, Tabs: ["All files"] },
+];
+
+// Phase 4 part 2 (-O1), in the order the passes run. Key is the counter in the optimizer report.
+const Phase4Optimizations = [
+  { Name: "Constant folding", Pass: "pass 1 · AST", Key: "folded", Example: "2 * 3 + 1  →  7",
+    Text: "An expression made only of constants is worked out at compile time. The result replaces it, so no instructions are emitted for that arithmetic." },
+  { Name: "Algebraic simplification", Pass: "pass 1 · AST", Key: "simplified", Example: "x + 0 → x,  b == true → b,  !!x → x",
+    Text: "Operations that cannot change the value (adding 0, multiplying by 1, double negation, comparing a bool with true/false) are dropped. Only the useful operand is kept." },
+  { Name: "Constant-condition (dead branch) elimination", Pass: "pass 1 · AST", Key: "branches_removed", Example: "agar (true) A magar B  →  A",
+    Text: "When an agar or jab tak condition is a constant after folding, the branch that can never run is deleted. jab tak (false) disappears completely." },
+  { Name: "Conditions compiled into jumps", Pass: "pass 2 · code generation", Key: null, Example: "a && b: two JUMP_IF_FALSE, no PUSH_BOOL",
+    Text: "A condition no longer builds a true/false value on the stack and then tests it. Each part of && / || jumps straight to the false branch or into the body as soon as the answer is known." },
+  { Name: "Jump threading", Pass: "pass 3 · peephole", Key: "jumps_threaded", Example: "JUMP L1 … L1: JUMP L2  →  JUMP L2",
+    Text: "A jump whose target is another JUMP is pointed straight at the final destination. At run time the chain of jumps is skipped." },
+  { Name: "Redundant jump removal", Pass: "pass 3 · peephole", Key: "jumps_removed", Example: "5: JUMP 6  →  (removed)",
+    Text: "A JUMP to the very next instruction does nothing. It is deleted and every jump target is renumbered." },
+  { Name: "Unreachable code removal", Pass: "pass 3 · peephole", Key: "unreachable_removed", Example: "code after an unconditional JUMP",
+    Text: "Instructions that no path from the start can reach are deleted. HALT is always kept, even after an endless loop." },
+  { Name: "Unused declaration removal", Pass: "pass 3 · peephole", Key: "unused_decl_removed", Example: "DECL SY004 t int (t never used)",
+    Text: "A DECL of a variable that nothing reads or writes is removed. The variable then costs nothing at run time." },
 ];
 
 function PhaseStatus(Phase) {
@@ -450,6 +470,41 @@ const Views = {
   "phase4/IR -O1 (optimized)": (View, Result) => IrView(View, Result, 1,
     "Phase 4 part 2: constant folding and algebraic identities on the AST, conditions compiled straight into jumps, then a peephole pass " +
     "(jump threading, jumps to the next instruction, unreachable code, unused declarations)."),
+  "phase4/Optimizations": (View, Result) => {
+    const Level = Require(Result.ir).levels[1], Report = Level.report, Stats = Report.phase4;
+    const Rows = Phase4Optimizations.map((Item, Index) => {
+      const Count = Item.Key ? Stats[Item.Key] || 0 : null;
+      const Done = Count === null ? `<span class="Pill">every condition</span>` : Count ? `<b class="Hit">${Count}&times;</b>` : `<span class="Muted">0</span>`;
+      return [String(Index + 1), `<b>${Escape(Item.Name)}</b><br><span class="Muted">${Escape(Item.Pass)}</span>`,
+        Escape(Item.Text), `<code>${Escape(Item.Example)}</code>`, Done];
+    });
+    View.innerHTML = Explain("Every optimization Phase 4 can do (the <b>-O1</b> level), with how many times it fired on <b>" + Escape(Result.file) +
+      "</b>. Pass 1 works on the AST, pass 2 is the jump-based code generator, pass 3 is the peephole pass, repeated until nothing changes. " +
+      "The verifier then re-checks the stack on every path.") +
+      `<div class="Stats">${StatBox(Report.sizes.plain, "instructions at -O0")}${StatBox(Report.sizes.phase4, "instructions at -O1")}
+       ${StatBox(Report.sizes.plain - Report.sizes.phase4, "instructions saved")}${StatBox(Report.max_stack.plain + " → " + Level.max_stack, "max stack depth")}</div>` +
+      `<div class="OptTable">${Table(["#", "Optimization", "What it does", "Example", "In this program"], Rows)}</div>`;
+  },
+  "phase4/Backpatching": (View, Result) => {
+    const Data = Require(Result.backpatching);
+    const Section = (Title, Part) => {
+      const Forward = Part.patches.filter(Patch => Patch.direction === "forward").length;
+      return `<h3>${Title}</h3><div class="Stats">${StatBox(Part.labels.length, "labels made")}${StatBox(Part.patches.length, "jumps patched")}
+        ${StatBox(Forward, "forward (target not known yet)")}${StatBox(Part.patches.length - Forward, "backward (loop back to the top)")}</div>` +
+        (Part.patches.length ? Table(["Jump at pc", "Instruction", "Waiting for label", "Patched target", "Direction", "Source line"],
+          Part.patches.map(Patch => [String(Patch.pc), Escape(Patch.op), Escape(Patch.label),
+            `<b>${Patch.target}</b>`, Patch.direction === "forward" ? "forward &darr;" : "backward &uarr;", String(Patch.line)]),
+          Index => `class="Clickable" data-line="${Part.patches[Index].line}"`) : `<p class="Muted">This program has no jumps (no agar, jab tak, && or ||).</p>`) +
+        `<details><summary>Label table (${Part.labels.length})</summary>${Table(["Label", "Placed at pc"], Part.labels.map(Label => [Escape(Label.name), String(Label.pc)]))}</details>`;
+    };
+    View.innerHTML = Explain("When the generator reaches an <code>agar</code>, <code>jab tak</code>, <code>&amp;&amp;</code> or <code>||</code> it has to jump " +
+      "to code it has not written yet, so it does not know the address. It emits the jump with an empty target, remembers " +
+      "<i>(instruction, label)</i> in a patch list, and places the label when it reaches that point. At the end <b>Backpatch()</b> walks the list " +
+      "and writes each label's pc into its jump. A loop's jump back to the top is <i>backward</i>: its label is already placed, and it goes through the same list.") +
+      Section("-O0: plain code generator (matches the IR -O0 listing)", Data.O0) +
+      Section("-O1: jump-based condition code, before the peephole pass renumbers it", Data.O1) +
+      `<details><summary>-O1 code before the peephole pass</summary>${Code(Data.O1.listing)}</details>`;
+  },
   "phase4/Instruction set": View => {
     View.innerHTML = Explain("The stack machine the IR is written for (citu-vm-v1, and the v2 superinstructions used at -O3).") + Table(["Stack", "Instruction", "Meaning"], [
       ["0 &rarr; 0", "DECL x, type", "create the variable (0 / false)"], ["0 &rarr; 0", "INPUT x, type", "read a value into x"],
@@ -630,6 +685,8 @@ function Wire() {
     } else if (Row.dataset.check !== undefined) {
       const Entry = State.Result.check_log[Number(Row.dataset.check)];
       SelectInEditor(Entry.line, Entry.column, 1);
+    } else if (Row.dataset.line !== undefined) {
+      SelectInEditor(Number(Row.dataset.line), 1, 1);
     } else if (Row.dataset.file !== undefined) {
       ShowGeneratedFile(Number(Row.dataset.file));
     }

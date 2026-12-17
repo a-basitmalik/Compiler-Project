@@ -11,6 +11,8 @@
 #include "../Phase 2 Code/Lexer.hpp"
 #include "../Phase 2 Code/Parser.hpp"
 #include "../Phase 3 Code/SemanticAnalyzer.hpp"
+#include "../Phase 4 Code/AstOptimizer.hpp"
+#include "../Phase 4 Code/OptimizingGenerator.hpp"
 #include "../Phase 4 Code/Verifier.hpp"
 #include "../Phase 5 Code/ConstantPropagation.hpp"
 #include "../Phase 5 Code/ControlFlowGraph.hpp"
@@ -195,6 +197,21 @@ Json CollectArtifacts(const RunRequest& Request) {
             Stages.Push(Json::Object({{"name", Stage.first}, {"size", static_cast<int64_t>(Stage.second.size())},
                                       {"listing", ListingText(Stage.second)}}));
         Result.Set("ir", Json::Object({{"levels", Levels}, {"stages", Stages}}));
+
+        // Backpatching, as the two Phase 4 generators did it. -O1 is shown before
+        // the peephole pass renumbers the code.
+        CodeGenerator PlainGenerator;
+        PlainGenerator.SymbolTypes = SymbolTypeMap(Analyzer.Symbols);
+        PlainGenerator.GenerateProgram(Ast);
+        AstOptimizer TreeOptimizer;
+        OptimizingGenerator JumpGenerator;
+        JumpGenerator.SymbolTypes = PlainGenerator.SymbolTypes;
+        InstructionList BeforePeephole = JumpGenerator.GenerateProgram(TreeOptimizer.OptimizeProgram(Ast));
+        Result.Set("backpatching",
+                   Json::Object({{"O0", Json::Object({{"patches", PlainGenerator.BackpatchLog}, {"labels", PlainGenerator.LabelTable()}})},
+                                 {"O1", Json::Object({{"patches", JumpGenerator.BackpatchLog},
+                                                      {"labels", JumpGenerator.LabelTable()},
+                                                      {"listing", ListingText(BeforePeephole)}})}}));
 
         Json Variables = Json::MakeArray();
         for (const Symbol& Entry : Analyzer.Symbols)

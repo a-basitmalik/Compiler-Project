@@ -94,6 +94,13 @@ select { font: inherit; background: var(--PanelLight); color: var(--Text); borde
 .Tabs button { border-radius: 6px 6px 0 0; border-bottom: 0; background: transparent; color: var(--Muted); }
 .Tabs button.Active { background: var(--Panel); color: var(--Text); border-color: var(--Border); }
 .Tabs .TabLabel { align-self: center; margin: 0 4px 0 14px; color: var(--Muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.Muted { color: var(--Muted); }
+.Hit { color: var(--Accent); font-size: 14px; }
+.OptTable table.Grid td.Mono { font-family: inherit; line-height: 1.45; }
+.OptTable table.Grid td.Mono code { font-family: var(--Mono); white-space: nowrap; }
+.OptTable td:nth-child(3) { max-width: 520px; }
+.PhaseView details { margin: 4px 0 14px; }
+.PhaseView summary { cursor: pointer; color: var(--Accent); margin-bottom: 6px; }
 .Tabs button.FileTab { font-family: var(--Mono); font-size: 12px; }
 .PhaseView { flex: 1; overflow: auto; padding: 12px 14px 30px; background: var(--Panel); }
 .Empty { color: var(--Muted); padding: 30px; text-align: center; }

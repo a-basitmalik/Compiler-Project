@@ -58,8 +58,20 @@ void CodeGenerator::Backpatch() {
         if (Target.Pc < 0)
             throw CodegenError("Label " + Target.Name + " was never placed", static_cast<int>(Code[Patch.first]["line"].AsInt()), 0);
         Code[Patch.first].Set("target", Target.Pc);
+        BackpatchLog.Push(Json::Object({{"pc", static_cast<int64_t>(Patch.first)},
+                                        {"op", Code[Patch.first]["op"]},
+                                        {"label", Target.Name},
+                                        {"target", Target.Pc},
+                                        {"line", Code[Patch.first]["line"]},
+                                        {"direction", Target.Pc > static_cast<int>(Patch.first) ? "forward" : "backward"}}));
     }
     Patches.clear();
+}
+
+Json CodeGenerator::LabelTable() const {
+    Json Out = Json::MakeArray();
+    for (const Label& Item : Labels) Out.Push(Json::Object({{"name", Item.Name}, {"pc", Item.Pc}}));
+    return Out;
 }
 
 // ---- program and statements ---------------------------------------------------------------
