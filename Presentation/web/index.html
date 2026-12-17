@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- =========================================================================
+     Ide/web/index.html  -  the page layout of the Citu IDE
+     left: workspace files | centre: editor + phase views | right: compiler sources
+     ========================================================================= -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Citu Studio - C++ compiler environment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="TopBar">
+  <div class="Brand">Citu <span>Studio</span></div>
+  <div class="CurrentFile" id="CurrentFile">no file</div>
+  <div class="TopActions">
+    <label class="LevelPicker">Optimization
+      <select id="LevelSelect">
+        <option value="0">-O0 none</option>
+        <option value="1">-O1 Phase 4 part 2</option>
+        <option value="2">-O2 + Optimizer 1</option>
+        <option value="3" selected>-O3 + Optimizer 2</option>
+      </select>
+    </label>
+    <button id="SaveButton" class="Ghost" title="Ctrl+S">Save</button>
+    <button id="RunButton" class="Primary" title="Ctrl+Enter">&#9654; Run all phases</button>
+  </div>
+</header>
+
+<main class="Layout">
+  <!-- left sidebar: the user's files -->
+  <aside class="Sidebar Left">
+    <div class="SidebarHead">
+      <span>Workspace</span>
+      <div class="IconRow">
+        <button id="NewFileButton" title="New file">+</button>
+        <button id="RenameFileButton" title="Rename file">&#9998;</button>
+        <button id="DeleteFileButton" title="Delete file">&#128465;</button>
+      </div>
+    </div>
+    <ul id="FileList" class="FileList"></ul>
+    <div class="SidebarHead Sub"><span>Program input (stdin)</span></div>
+    <textarea id="InputBox" class="InputBox" spellcheck="false" placeholder="values read by input(...), one per line">4
+true</textarea>
+  </aside>
+
+  <!-- centre: editor on top, what every phase produced below -->
+  <section class="Centre">
+    <div class="EditorWrap">
+      <div class="Gutter" id="Gutter"></div>
+      <div class="EditorStack">
+        <pre class="Highlight" id="Highlight" aria-hidden="true"></pre>
+        <textarea id="Editor" class="Editor" spellcheck="false" wrap="off"></textarea>
+      </div>
+    </div>
+    <div class="Pipeline" id="Pipeline"></div>
+    <div class="ErrorBanner" id="ErrorBanner" hidden></div>
+    <nav class="Tabs" id="SubTabs"></nav>
+    <div class="PhaseView" id="PhaseView">
+      <div class="Empty">Press <b>Run all phases</b> (Ctrl+Enter). The program goes through every phase and each one's output appears here.</div>
+    </div>
+  </section>
+
+  <!-- right sidebar: the compiler's own source code, one folder per phase -->
+  <aside class="Sidebar Right">
+    <div class="SidebarHead"><span>Compiler sources (C++)</span></div>
+    <div id="SourceTree" class="SourceTree"></div>
+  </aside>
+</main>
+
+<!-- source viewer -->
+<div class="Overlay" id="SourceOverlay" hidden>
+  <div class="Viewer">
+    <div class="ViewerHead"><span id="ViewerTitle"></span><button id="ViewerClose">&times;</button></div>
+    <div class="ViewerBody" id="ViewerBody"></div>
+  </div>
+</div>
+
+<script src="trees.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+/* =========================================================================
+   Ide/web/style.css  -  look of the Citu IDE (dark theme)
+   ========================================================================= */
+:root {
+  --Background: #14161b; --Panel: #1b1e25; --PanelLight: #232731; --Border: #2e3340;
+  --Text: #d8dce6; --Muted: #8a92a6; --Accent: #4fb3a9; --AccentDark: #2f7f78;
+  --Error: #ef6b6b; --Warn: #e2b450; --Good: #6cc58a;
+  --Keyword: #c792ea; --Number: #f78c6c; --String: #c3e88d; --Comment: #6b7489; --Operator: #89ddff; --Type: #ffcb6b;
+  --Mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--Background); color: var(--Text);
+  font: 13px -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+button { font: inherit; color: var(--Text); background: var(--PanelLight); border: 1px solid var(--Border);
+  border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--Accent); }
+button.Primary { background: var(--Accent); border-color: var(--Accent); color: #0b1514; font-weight: 600; }
+button.Primary:hover { background: #63c9be; }
+button.Ghost { background: transparent; }
+select { font: inherit; background: var(--PanelLight); color: var(--Text); border: 1px solid var(--Border); border-radius: 6px; padding: 4px; }
+
+/* ---- top bar */
+.TopBar { height: 48px; display: flex; align-items: center; gap: 18px; padding: 0 14px;
+  background: var(--Panel); border-bottom: 1px solid var(--Border); }
+.Brand { font-weight: 700; font-size: 16px; letter-spacing: .3px; }
+.Brand span { color: var(--Accent); }
+.CurrentFile { color: var(--Muted); font-family: var(--Mono); }
+.TopActions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.LevelPicker { color: var(--Muted); display: flex; gap: 6px; align-items: center; }
+
+/* ---- three columns */
+.Layout { display: grid; grid-template-columns: 230px 1fr 290px; height: calc(100% - 48px); }
+.Sidebar { background: var(--Panel); overflow: auto; display: flex; flex-direction: column; }
+.Sidebar.Left { border-right: 1px solid var(--Border); }
+.Sidebar.Right { border-left: 1px solid var(--Border); }
+.SidebarHead { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--Muted); }
+.SidebarHead.Sub { margin-top: auto; border-top: 1px solid var(--Border); }
+.IconRow { display: flex; gap: 4px; }
+.IconRow button { padding: 2px 7px; }
+.FileList { list-style: none; margin: 0; padding: 0 6px; }
+.FileList li { padding: 6px 8px; border-radius: 6px; cursor: pointer; font-family: var(--Mono); font-size: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.FileList li:hover { background: var(--PanelLight); }
+.FileList li.Active { background: var(--AccentDark); color: #fff; }
+.InputBox { margin: 0 10px 10px; height: 110px; resize: vertical; background: var(--Background); color: var(--Text);
+  border: 1px solid var(--Border); border-radius: 6px; padding: 6px; font: 12px var(--Mono); }
+
+/* ---- source tree (right) */
+.SourceTree { padding: 0 6px 12px; }
+.Folder > .FolderHead { padding: 6px 8px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; gap: 6px; }
+.Folder > .FolderHead:hover { background: var(--PanelLight); }
+.Folder .Caret { color: var(--Muted); width: 10px; display: inline-block; }
+.Folder .Summary { color: var(--Muted); font-size: 11px; padding: 0 8px 4px 24px; }
+.Folder ul { list-style: none; margin: 0 0 6px; padding: 0 0 0 18px; }
+.Folder li { padding: 3px 8px; border-radius: 5px; cursor: pointer; font-family: var(--Mono); font-size: 12px; }
+.Folder li:hover { background: var(--PanelLight); }
+.Folder li small { display: block; font-family: -apple-system, sans-serif; color: var(--Muted); font-size: 11px; }
+.Folder.Closed ul, .Folder.Closed .Summary { display: none; }
+
+/* ---- editor */
+.Centre { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.EditorWrap { height: 38vh; min-height: 160px; display: flex; border-bottom: 1px solid var(--Border); background: var(--Background); resize: vertical; overflow: hidden; }
+.Gutter { width: 46px; padding: 10px 8px 10px 0; text-align: right; color: var(--Comment); font: 13px/20px var(--Mono);
+  overflow: hidden; user-select: none; background: var(--Panel); }
+.Gutter div.ErrorLine { color: var(--Error); font-weight: 700; }
+.EditorStack { position: relative; flex: 1; overflow: hidden; }
+.Editor, .Highlight { position: absolute; inset: 0; margin: 0; padding: 10px 12px; font: 13px/20px var(--Mono);
+  white-space: pre; tab-size: 4; border: 0; overflow: auto; }
+.Editor { color: transparent; caret-color: #fff; background: transparent; resize: none; outline: none; z-index: 2; }
+.Editor::selection { background: rgba(79, 179, 169, .35); }
+.Highlight { color: var(--Text); pointer-events: none; z-index: 1; }
+.TokKeyword { color: var(--Keyword); } .TokType { color: var(--Type); } .TokNumber { color: var(--Number); }
+.TokString { color: var(--String); } .TokComment { color: var(--Comment); font-style: italic; } .TokOperator { color: var(--Operator); }
+.TokBool { color: var(--Number); }
+.ErrorMark { text-decoration: wavy underline var(--Error); }
+
+/* ---- pipeline strip */
+.Pipeline { display: flex; gap: 6px; padding: 8px 10px; background: var(--Panel); border-bottom: 1px solid var(--Border); overflow-x: auto; }
+.Stage { flex: 1; min-width: 110px; padding: 6px 10px; border-radius: 8px; background: var(--PanelLight); border: 1px solid var(--Border);
+  cursor: pointer; position: relative; }
+.Stage b { display: block; font-size: 12px; }
+.Stage small { color: var(--Muted); font-size: 11px; }
+.Stage.Ok { border-color: var(--AccentDark); }
+.Stage.Ok::after { content: "\2713"; position: absolute; right: 8px; top: 6px; color: var(--Good); }
+.Stage.Failed { border-color: var(--Error); background: #3a2023; }
+.Stage.Failed::after { content: "\2715"; position: absolute; right: 8px; top: 6px; color: var(--Error); }
+.Stage.Skipped { opacity: .45; }
+.Stage.Selected { outline: 2px solid var(--Accent); }
+.ErrorBanner { background: #3a2023; color: #ffd6d6; padding: 8px 12px; border-bottom: 1px solid var(--Error); font-family: var(--Mono); }
+
+/* ---- sub tabs and views */
+.Tabs { display: flex; gap: 2px; padding: 6px 10px 0; background: var(--Background); border-bottom: 1px solid var(--Border); flex-wrap: wrap; }
+.Tabs button { border-radius: 6px 6px 0 0; border-bottom: 0; background: transparent; color: var(--Muted); }
+.Tabs button.Active { background: var(--Panel); color: var(--Text); border-color: var(--Border); }
+.PhaseView { flex: 1; overflow: auto; padding: 12px 14px 30px; background: var(--Panel); }
+.Empty { color: var(--Muted); padding: 30px; text-align: center; }
+.Explain { color: var(--Muted); max-width: 980px; line-height: 1.5; margin: 0 0 12px; }
+.Explain b { color: var(--Text); }
+h3 { margin: 16px 0 8px; font-size: 13px; color: var(--Accent); text-transform: uppercase; letter-spacing: .6px; }
+pre.Code { background: var(--Background); border: 1px solid var(--Border); border-radius: 8px; padding: 10px 12px;
+  font: 12px/18px var(--Mono); overflow: auto; margin: 0 0 12px; white-space: pre; }
+table.Grid { border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+table.Grid th, table.Grid td { border: 1px solid var(--Border); padding: 4px 8px; text-align: left; vertical-align: top; }
+table.Grid th { background: var(--PanelLight); color: var(--Muted); font-weight: 600; position: sticky; top: 0; }
+table.Grid td.Mono, table.Grid td code { font-family: var(--Mono); }
+table.Grid tr.Clickable:hover td { background: var(--PanelLight); cursor: pointer; }
+.Columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; }
+.Card { background: var(--Background); border: 1px solid var(--Border); border-radius: 8px; padding: 10px 12px; }
+.Stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.Stat { background: var(--Background); border: 1px solid var(--Border); border-radius: 8px; padding: 8px 12px; min-width: 120px; }
+.Stat b { display: block; font-size: 20px; color: var(--Accent); }
+.Stat span { color: var(--Muted); font-size: 11px; }
+.Bar { height: 10px; background: var(--Accent); border-radius: 3px; }
+.Pill { display: inline-block; padding: 1px 7px; border-radius: 10px; background: var(--PanelLight); border: 1px solid var(--Border);
+  font: 11px var(--Mono); margin: 1px; }
+.Output { font: 13px/20px var(--Mono); white-space: pre-wrap; background: #0e1013; border-radius: 8px; padding: 12px; border: 1px solid var(--Border); }
+.Output .Err { color: var(--Error); }
+
+/* ---- tree drawings */
+.TreeTools { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; color: var(--Muted); font-size: 12px; }
+.TreeBox { height: 62vh; border: 1px solid var(--Border); border-radius: 8px; background: #101217; overflow: hidden; cursor: grab; }
+.TreeBox:active { cursor: grabbing; }
+.TreeBox svg { width: 100%; height: 100%; }
+.TreeBox text { font: 11px var(--Mono); fill: var(--Text); }
+.TreeBox .Edge { stroke: #465066; fill: none; stroke-width: 1.2; }
+.TreeBox .NodeRule rect { fill: #233a46; stroke: #3b6a7a; }
+.TreeBox .NodeToken rect { fill: #3a3221; stroke: #8a7440; }
+.TreeBox .NodeAst rect { fill: #2b2840; stroke: #6c62a8; }
+.TreeBox .NodeCollapsed rect { stroke-dasharray: 3 2; stroke-width: 2; }
+.TreeBox .Sub { fill: var(--Muted); font-size: 10px; }
+.TreeBox g.Node { cursor: pointer; }
+.CfgBox { height: 66vh; }
+
+/* ---- source viewer */
+.Overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.Overlay[hidden] { display: none; }
+.Viewer { width: min(1100px, 92vw); height: 88vh; background: var(--Panel); border: 1px solid var(--Border); border-radius: 10px;
+  display: flex; flex-direction: column; overflow: hidden; }
+.ViewerHead { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--Border);
+  font-family: var(--Mono); }
+.ViewerBody { flex: 1; overflow: auto; }
+.SourceLines { font: 12px/18px var(--Mono); margin: 0; padding: 8px 0; counter-reset: Line; }
+.SourceLines span.L { display: block; padding: 0 12px 0 58px; position: relative; white-space: pre; }
+.SourceLines span.L::before { counter-increment: Line; content: counter(Line); position: absolute; left: 0; width: 44px; text-align: right;
+  color: var(--Comment); }
+.FileRow { display: flex; gap: 10px; }
+.FileRow .FileListing { width: 260px; flex: none; }
+.FileRow .FileContent { flex: 1; min-width: 0; }
