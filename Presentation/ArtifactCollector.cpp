@@ -169,6 +169,9 @@ Json CollectArtifacts(const RunRequest& Request) {
                                                                                {"source", Request.FileName},
                                                                                {"scopes", Analyzer.Scopes},
                                                                                {"symbols", SymbolArray}}));
+        // The annotated AST is a Phase 3 output, so it is saved as soon as the checks pass.
+        WriteJsonFile(JoinPath(OutputDirectory, "ast.json"),
+                      Json::Object({{"format", "citu-ast-v1"}, {"source", Request.FileName}, {"root", Ast}}));
         Reached("semantic");
 
         // ---- Phases 4 and 5: every optimization level, so they can be compared
@@ -205,8 +208,6 @@ Json CollectArtifacts(const RunRequest& Request) {
                                     {"instructions", CodeToJson(Chosen.Code)}});
         if (!Chosen.Report.IsNull()) IrFile.Set("optimization", Chosen.Report);
         WriteJsonFile(JoinPath(OutputDirectory, "ir.json"), IrFile);
-        WriteJsonFile(JoinPath(OutputDirectory, "ast.json"),
-                      Json::Object({{"format", "citu-ast-v1"}, {"source", Request.FileName}, {"root", Ast}}));
         Reached("codegen");
 
         // ---- Phase 5 analyses, drawn on the code Optimizer 1 starts from (citu-vm-v1)

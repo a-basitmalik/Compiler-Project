@@ -253,29 +253,45 @@ function RenderPipeline() {
 // ---- the real files on disk, shown as extra tabs of the phase that wrote them ------------------------
 const FileNotes = {
   "tokens.json": "The lexer's output: every token with its kind, lexeme, line and column.",
-  "ast.json": "The abstract syntax tree built by the parser. It is saved after Phase 3 has checked it, so each expression also carries its type.",
+  "ast.json": "The AST with semantic annotations: the parser's tree after Phase 3 has checked it, so each expression carries its type and each name its symbol.",
   "symbols.json": "The symbol table and the scopes from semantic analysis.",
   "ir.json": "The stack-machine code (IR) for the optimization level chosen at the top",
   "output.txt": "Everything the program printed when it ran on the virtual machine.",
-  "diagnostics.json": "The error that stopped the compilation.",
+  "diagnostics.json": "Error details: written only when validation fails (stage, message, line and column).",
 };
 function FilePhases(File) {
   const Name = File.path.split("/").pop();
   if (File.path.startsWith("build/lib/")) return State.Result.reached.includes("backend") ? ["phase6"] : [];   // shared, left from earlier runs
-  if (Name === "tokens.json" || Name === "ast.json") return ["phase2"];
-  if (Name === "symbols.json") return ["phase3"];
+  if (Name === "tokens.json") return ["phase2"];
+  if (Name === "symbols.json" || Name === "ast.json") return ["phase3"];
   if (Name === "ir.json") return ["phase4", "phase5"];
   if (Name === "output.txt") return ["run"];
-  if (Name === "diagnostics.json") return State.Result.error ? [State.Result.error.phase] : [];
+  if (Name === "diagnostics.json") return [...new Set(["phase3", State.Result.error ? State.Result.error.phase : "phase3"])];
   if (/\.(casm|cobj|cxe|map)$/.test(Name)) return ["phase6"];
   return [];
 }
+// Phase 3 always lists its three outputs; one that was not written gets a tab that says why.
+const PhaseOutputs = { phase3: ["symbols.json", "ast.json", "diagnostics.json"] };
 function PhaseFiles(Phase) {
-  const Files = (State.Result && State.Result.files) || [];
-  return Files.map((File, Index) => {
+  if (!State.Result) return [];
+  const Files = State.Result.files || [];
+  const Found = Files.map((File, Index) => {
     const Name = File.path.split("/").pop();
     return { File, Index, Tab: File.path.startsWith("build/lib/") ? "lib/" + Name : Name };
   }).filter(Item => FilePhases(Item.File).includes(Phase.Id));
+  const Expected = PhaseOutputs[Phase.Id];
+  if (!Expected) return Found;
+  return Expected.map(Name => Found.find(Item => Item.Tab === Name) || { Tab: Name, Missing: true })
+    .concat(Found.filter(Item => !Expected.includes(Item.Tab)));
+}
+function MissingNote(Name) {
+  const Error_ = State.Result.error;
+  if (Name === "diagnostics.json")
+    return Error_ ? `Not written, because the compilation stopped in ${Escape(Error_.stage)} with its own report (see the error banner).`
+                  : "Not written: semantic analysis found no errors, so there is nothing to report. Introduce an error " +
+                    "(for example <code>int x meindalo true;</code>) and run again to see it.";
+  return `Not written, because ${Error_ ? Escape(Error_.stage) + " stopped the compilation first" : "this phase did not finish"}. ` +
+    "It is only saved once semantic analysis passes; see <b>diagnostics.json</b> for the error.";
 }
 function FileNote(Name) {
   if (Name === "ir.json") return `${FileNotes[Name]} (<b>-O${State.Result.level}</b>).`;
@@ -303,6 +319,10 @@ function RenderPhase() {
     return;
   }
   const FileTab = FileTabs.find(Item => Item.Tab === State.Tab);
+  if (FileTab && FileTab.Missing) {
+    View.innerHTML = Explain(`${FileNote(FileTab.Tab)}`) + `<div class="Empty">${MissingNote(FileTab.Tab)}</div>`;
+    return;
+  }
   if (FileTab) {
     View.innerHTML = Explain(`${FileNote(FileTab.Tab.split("/").pop())} This is the real file on disk: <code>Presentation/workspace/${Escape(FileTab.File.path)}</code>.`) +
       `<div class="FileContent" id="FileContent"></div>`;
